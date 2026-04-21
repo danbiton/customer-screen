@@ -1,0 +1,32 @@
+{
+  "name": "sap-shortcut-service",
+  "version": "1.0.0",
+  "description": "SAP Shortcut (.SAP) file generator service for CRM Transaction Launcher integration",
+  "main": "src/handler.js",
+  "scripts": {
+    "start": "node src/local-server.js",
+    "test": "jest --coverage",
+    "test:watch": "jest --watch",
+    "lint": "eslint src/ test/",
+    "package": "zip -r function.zip src/ node_modules/ package.json"
+  },
+  "dependencies": {
+    "iconv-lite": "^0.6.3"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "dotenv": "^17.4.2",
+    "eslint": "^8.56.0",
+    "jest": "^29.7.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "collectCoverageFrom": [
+      "src/**/*.js",
+      "!src/local-server.js"
+    ]
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
