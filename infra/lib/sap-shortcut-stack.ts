@@ -70,8 +70,7 @@ export class SapShortcutStack extends cdk.Stack {
       timeout: cdk.Duration.seconds(10),
       environment: {
         STAGE: stage,
-        SAP_CLIENT: '100',
-        SAP_DEFAULT_LANG: 'HE',
+        SECRET_NAME: sapSecret.secretArn,
         NODE_OPTIONS: '--enable-source-maps',
       },
       logRetention: logs.RetentionDays.ONE_MONTH,
