@@ -8,29 +8,27 @@ import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
 import * as cloudwatchActions from 'aws-cdk-lib/aws-cloudwatch-actions';
 import * as sns from 'aws-cdk-lib/aws-sns';
 import * as secretsmanager from 'aws-cdk-lib/aws-secretsmanager';
+import * as acm from 'aws-cdk-lib/aws-certificatemanager';
+import * as route53 from 'aws-cdk-lib/aws-route53';
+import * as route53Targets from 'aws-cdk-lib/aws-route53-targets';
 import { Construct } from 'constructs';
 import * as path from 'path';
-
-// =============================================================
-// Optional: uncomment these imports when adding custom domain
-// =============================================================
-// import * as acm from 'aws-cdk-lib/aws-certificatemanager';
-// import * as route53 from 'aws-cdk-lib/aws-route53';
-// import * as route53Targets from 'aws-cdk-lib/aws-route53-targets';
 
 interface SapShortcutStackProps extends cdk.StackProps {
   stage: string;
   crmAllowedOrigins: string[];
-  // Optional: uncomment when adding custom domain
-  // domainName?: string;
-  // hostedZoneName?: string;
+  domainName: string;
+  hostedZoneName: string;
 }
 
 export class SapShortcutStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props: SapShortcutStackProps) {
     super(scope, id, props);
 
-    const { stage, crmAllowedOrigins } = props;
+    const { stage, crmAllowedOrigins, domainName, hostedZoneName } = props;
+
+    // prod: sap-shortcut.abra-it.com  |  others: {stage}-sap-shortcut.abra-it.com
+    const customDomain = stage === 'prod' ? domainName : `${stage}-${domainName}`;
 
     // ========================================================
     // Secrets Manager — SAP connection details
@@ -103,6 +101,39 @@ export class SapShortcutStack extends cdk.Stack {
       path: '/api/sap-shortcut',
       methods: [apigw.HttpMethod.GET],
       integration: lambdaIntegration,
+    });
+
+    // ========================================================
+    // Custom Domain (ACM + Route53)
+    // ========================================================
+    const hostedZone = route53.HostedZone.fromLookup(this, 'HostedZone', {
+      domainName: hostedZoneName,
+    });
+
+    const certificate = new acm.Certificate(this, 'Certificate', {
+      domainName: customDomain,
+      validation: acm.CertificateValidation.fromDns(hostedZone),
+    });
+
+    const domain = new apigw.DomainName(this, 'DomainName', {
+      domainName: customDomain,
+      certificate,
+    });
+
+    new apigw.ApiMapping(this, 'ApiMapping', {
+      api: httpApi,
+      domainName: domain,
+    });
+
+    new route53.ARecord(this, 'DomainARecord', {
+      zone: hostedZone,
+      recordName: customDomain,
+      target: route53.RecordTarget.fromAlias(
+        new route53Targets.ApiGatewayv2DomainProperties(
+          domain.regionalDomainName,
+          domain.regionalHostedZoneId,
+        ),
+      ),
     });
 
     // ========================================================
@@ -200,7 +231,7 @@ export class SapShortcutStack extends cdk.Stack {
     // Outputs
     // ========================================================
     new cdk.CfnOutput(this, 'ApiEndpoint', {
-      value: `${httpApi.apiEndpoint}/api/sap-shortcut`,
+      value: `https://${customDomain}/api/sap-shortcut`,
       description: 'Full API endpoint URL — use this in Postman or CRM config',
     });
 
