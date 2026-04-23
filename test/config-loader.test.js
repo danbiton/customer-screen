@@ -28,7 +28,7 @@ describe('getConfig — local fallback (no SECRET_NAME)', () => {
     const config = await getConfig();
     expect(config.sapClient).toBe('100');
     expect(config.sapDefaultLang).toBe('HE');
-    expect(config.sapDefaultUser).toBe('UNKNOWN');
+    expect(config.sapDefaultUser).toBe('bpinst');
   });
 
   test('respects SAP_CLIENT / SAP_DEFAULT_LANG env vars', async () => {
@@ -68,7 +68,7 @@ describe('getConfig — Secrets Manager (SECRET_NAME set)', () => {
     const config = await getConfig();
     expect(config.sapClient).toBe('100');
     expect(config.sapDefaultLang).toBe('HE');
-    expect(config.sapDefaultUser).toBe('UNKNOWN');
+    expect(config.sapDefaultUser).toBe('bpinst');
   });
 
   test('caches result — only one Secrets Manager call across multiple invocations', async () => {

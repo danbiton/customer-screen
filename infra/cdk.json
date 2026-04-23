@@ -1,8 +1,6 @@
 {
   "app": "npx ts-node bin/app.ts",
   "context": {
-    "domainName": "sap-shortcut.abra-it.com",
-    "hostedZoneName": "abra-it.com",
     "crmAllowedOrigins": [
       "https://crm.abra-it.com",
       "https://crm-qa.abra-it.com"

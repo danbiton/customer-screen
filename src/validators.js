@@ -3,6 +3,7 @@
 const TCODE_RGX = /^[A-Z0-9_/]{1,20}$/i;
 const KEY_RGX = /^[A-Z0-9_\-]{1,40}$/i;
 const BAD_VALUE_CHARS = /[\n\r;=]/;
+const SYSTEM_RGX = /^[A-Z0-9_]{1,50}$/i;
 
 /**
  * Validate SAP transaction code.
@@ -51,6 +52,21 @@ function extractAndValidateParams(query) {
 }
 
 /**
+ * Validate SAP system name (required query param).
+ * @param {string} system
+ * @returns {{ valid: boolean, error?: string }}
+ */
+function validateSystemName(system) {
+  if (!system || !system.trim()) {
+    return { valid: false, error: 'Missing required parameter: system' };
+  }
+  if (!SYSTEM_RGX.test(system.trim())) {
+    return { valid: false, error: `Invalid system name: ${system}. Must match ${SYSTEM_RGX}` };
+  }
+  return { valid: true };
+}
+
+/**
  * Validate title (optional, but sanitize if present).
  * @param {string} title
  * @returns {{ valid: boolean, sanitized: string, error?: string }}
@@ -69,9 +85,11 @@ function validateTitle(title) {
 
 module.exports = {
   validateTcode,
+  validateSystemName,
   extractAndValidateParams,
   validateTitle,
   TCODE_RGX,
+  SYSTEM_RGX,
   KEY_RGX,
   BAD_VALUE_CHARS,
 };

@@ -1,6 +1,6 @@
 'use strict';
 
-const { validateTcode, extractAndValidateParams, validateTitle } = require('../src/validators');
+const { validateTcode, validateSystemName, extractAndValidateParams, validateTitle } = require('../src/validators');
 
 describe('validateTcode', () => {
   test('rejects missing tcode', () => {
@@ -23,6 +23,30 @@ describe('validateTcode', () => {
     expect(validateTcode('VA02;DROP').valid).toBe(false); // semicolon
     expect(validateTcode('A'.repeat(21)).valid).toBe(false); // too long
     expect(validateTcode('va02!').valid).toBe(false); // special char
+  });
+});
+
+describe('validateSystemName', () => {
+  test('rejects missing system', () => {
+    expect(validateSystemName(null).valid).toBe(false);
+    expect(validateSystemName(undefined).valid).toBe(false);
+    expect(validateSystemName('').valid).toBe(false);
+    expect(validateSystemName('   ').valid).toBe(false);
+    expect(validateSystemName(null).error).toContain('system');
+  });
+
+  test('accepts valid system names', () => {
+    expect(validateSystemName('S4H_1').valid).toBe(true);
+    expect(validateSystemName('PRD').valid).toBe(true);
+    expect(validateSystemName('ERD').valid).toBe(true);
+    expect(validateSystemName('DEV1').valid).toBe(true);
+  });
+
+  test('rejects invalid system names', () => {
+    expect(validateSystemName('S4H-1').valid).toBe(false); // dash not allowed
+    expect(validateSystemName('SYS NAME').valid).toBe(false); // space
+    expect(validateSystemName('A'.repeat(51)).valid).toBe(false); // too long
+    expect(validateSystemName('S4H!').valid).toBe(false); // special char
   });
 });
 

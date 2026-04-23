@@ -3,10 +3,10 @@
 const { handler } = require('../src/handler');
 
 // Helper to create a mock API Gateway v2 event
-function makeEvent(queryParams = {}, host = 'localhost') {
+function makeEvent(queryParams = {}) {
   return {
     queryStringParameters: queryParams,
-    headers: { host },
+    headers: { host: 'localhost' },
     requestContext: { http: { method: 'GET', path: '/api/sap-shortcut' } },
   };
 }
@@ -20,23 +20,35 @@ describe('Lambda handler', () => {
   });
 
   test('returns 400 for invalid tcode', async () => {
-    const res = await handler(makeEvent({ tcode: 'INVALID TCODE!' }));
+    const res = await handler(makeEvent({ tcode: 'INVALID TCODE!', system: 'S4H_1' }));
+    expect(res.statusCode).toBe(400);
+  });
+
+  test('returns 400 when system is missing', async () => {
+    const res = await handler(makeEvent({ tcode: 'VA02' }));
+    expect(res.statusCode).toBe(400);
+    const body = JSON.parse(res.body);
+    expect(body.error).toContain('system');
+  });
+
+  test('returns 400 for invalid system name', async () => {
+    const res = await handler(makeEvent({ tcode: 'VA02', system: 'SYS NAME!' }));
     expect(res.statusCode).toBe(400);
   });
 
   test('returns 400 for invalid param key', async () => {
-    const res = await handler(makeEvent({ tcode: 'VA02', 'p_BAD KEY': '123' }));
+    const res = await handler(makeEvent({ tcode: 'VA02', system: 'S4H_1', 'p_BAD KEY': '123' }));
     expect(res.statusCode).toBe(400);
   });
 
   test('returns 400 for param value with semicolon', async () => {
-    const res = await handler(makeEvent({ tcode: 'VA02', 'p_VBELN': '123;456' }));
+    const res = await handler(makeEvent({ tcode: 'VA02', system: 'S4H_1', 'p_VBELN': '123;456' }));
     expect(res.statusCode).toBe(400);
   });
 
   test('returns 200 with correct headers for valid request', async () => {
     const res = await handler(
-      makeEvent({ tcode: 'VA02', title: 'Test Order', 'p_VBAK-VBELN': '12345' }),
+      makeEvent({ tcode: 'VA02', system: 'S4H_1', title: 'Test Order', 'p_VBAK-VBELN': '12345' }),
     );
 
     expect(res.statusCode).toBe(200);
@@ -47,12 +59,12 @@ describe('Lambda handler', () => {
 
   test('decodes to valid .SAP content', async () => {
     const res = await handler(
-      makeEvent({ tcode: 'VA02', title: 'Order', 'p_VBAK-VBELN': '99999', user: 'OMERG' }),
+      makeEvent({ tcode: 'VA02', system: 'S4H_1', title: 'Order', 'p_VBAK-VBELN': '99999', user: 'OMERG' }),
     );
 
-    const content = Buffer.from(res.body, 'base64').toString('utf8').replace(/^\uFEFF/, '');
+    const content = Buffer.from(res.body, 'base64').toString('utf8').replace(/^﻿/, '');
     expect(content).toContain('[System]');
-    expect(content).toContain('Name=');
+    expect(content).toContain('Name=S4H_1');
     expect(content).toContain('[User]');
     expect(content).toContain('Name=OMERG');
     expect(content).toContain('Command=*VA02 VBAK-VBELN=99999;');
@@ -60,29 +72,16 @@ describe('Lambda handler', () => {
     expect(content).toContain('Type=Transaction');
   });
 
-  test('resolves environment from hostname', async () => {
-    const res = await handler(
-      makeEvent({ tcode: 'SE38' }, 'ssapcrp01.abra-it.com'),
-    );
-
-    const content = Buffer.from(res.body, 'base64').toString('utf8').replace(/^\uFEFF/, '');
+  test('uses system name from query param', async () => {
+    const res = await handler(makeEvent({ tcode: 'SE38', system: 'PRD' }));
+    const content = Buffer.from(res.body, 'base64').toString('utf8').replace(/^﻿/, '');
     expect(content).toContain('Name=PRD');
   });
 
-  test('falls back to ERD for unknown hostname', async () => {
-    const res = await handler(
-      makeEvent({ tcode: 'SE38' }, 'unknown.example.com'),
-    );
-
-    const content = Buffer.from(res.body, 'base64').toString('utf8').replace(/^\uFEFF/, '');
-    expect(content).toContain('Name=ERD');
-  });
-
-  test('handles request with no params gracefully', async () => {
-    const res = await handler(makeEvent({ tcode: 'SE38' }));
+  test('handles request with no p_ params gracefully', async () => {
+    const res = await handler(makeEvent({ tcode: 'SE38', system: 'S4H_1' }));
     expect(res.statusCode).toBe(200);
-
-    const content = Buffer.from(res.body, 'base64').toString('utf8').replace(/^\uFEFF/, '');
+    const content = Buffer.from(res.body, 'base64').toString('utf8').replace(/^﻿/, '');
     expect(content).toContain('Command=*SE38');
   });
 });

@@ -1,4 +1,4 @@
-'use strict';
+"use strict";
 
 // Cached after first fetch — survives Lambda warm invocations.
 let cachedConfig = null;
@@ -17,22 +17,27 @@ async function getConfig() {
 
   if (!secretName) {
     cachedConfig = {
-      sapClient: process.env.SAP_CLIENT || '100',
-      sapDefaultLang: process.env.SAP_DEFAULT_LANG || 'HE',
-      sapDefaultUser: process.env.SAP_DEFAULT_USER || 'UNKNOWN',
+      sapClient: process.env.SAP_CLIENT || "100",
+      sapDefaultLang: process.env.SAP_DEFAULT_LANG || "HE",
+      sapDefaultUser: process.env.SAP_DEFAULT_USER || "bpinst",
     };
     return cachedConfig;
   }
 
-  const { SecretsManagerClient, GetSecretValueCommand } = require('@aws-sdk/client-secrets-manager');
+  const {
+    SecretsManagerClient,
+    GetSecretValueCommand,
+  } = require("@aws-sdk/client-secrets-manager");
   const client = new SecretsManagerClient({});
-  const response = await client.send(new GetSecretValueCommand({ SecretId: secretName }));
+  const response = await client.send(
+    new GetSecretValueCommand({ SecretId: secretName }),
+  );
   const secret = JSON.parse(response.SecretString);
 
   cachedConfig = {
-    sapClient: secret.SAP_CLIENT || '100',
-    sapDefaultLang: secret.SAP_DEFAULT_LANG || 'HE',
-    sapDefaultUser: secret.SAP_DEFAULT_USER || 'UNKNOWN',
+    sapClient: secret.SAP_CLIENT || "100",
+    sapDefaultLang: secret.SAP_DEFAULT_LANG || "HE",
+    sapDefaultUser: secret.SAP_DEFAULT_USER || "bpinst",
   };
 
   return cachedConfig;

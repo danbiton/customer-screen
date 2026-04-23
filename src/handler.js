@@ -1,7 +1,6 @@
 'use strict';
 
-const { validateTcode, extractAndValidateParams, validateTitle } = require('./validators');
-const { resolveEnv } = require('./env-resolver');
+const { validateTcode, validateSystemName, extractAndValidateParams, validateTitle } = require('./validators');
 const { buildShortcutContent, generateFilename } = require('./shortcut-builder');
 const { getConfig } = require('./config-loader');
 
@@ -12,7 +11,6 @@ const { getConfig } = require('./config-loader');
 exports.handler = async (event) => {
   try {
     const query = event.queryStringParameters || {};
-    const host = (event.headers && (event.headers.host || event.headers.Host)) || '';
 
     // --- Validate tcode ---
     const tcodeResult = validateTcode(query.tcode);
@@ -20,6 +18,12 @@ exports.handler = async (event) => {
       return jsonResponse(400, { error: tcodeResult.error });
     }
     const tcode = query.tcode;
+
+    // --- Validate system ---
+    const systemResult = validateSystemName(query.system);
+    if (!systemResult.valid) {
+      return jsonResponse(400, { error: systemResult.error });
+    }
 
     // --- Validate title ---
     const titleResult = validateTitle(query.title);
@@ -40,7 +44,7 @@ exports.handler = async (event) => {
     const username = query.user || config.sapDefaultUser;
     const language = (query.lang || config.sapDefaultLang).toUpperCase();
     const client = query['sap-client'] || config.sapClient;
-    const systemName = resolveEnv(host);
+    const systemName = query.system.trim();
 
     // --- Build .SAP file ---
     const fileBuffer = buildShortcutContent({

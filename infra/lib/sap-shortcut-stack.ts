@@ -10,19 +10,11 @@ import * as secretsmanager from 'aws-cdk-lib/aws-secretsmanager';
 import { Construct } from 'constructs';
 import * as path from 'path';
 
-// =============================================================
-// Optional: uncomment these imports when adding custom domain
-// =============================================================
-// import * as acm from 'aws-cdk-lib/aws-certificatemanager';
-// import * as route53 from 'aws-cdk-lib/aws-route53';
-// import * as route53Targets from 'aws-cdk-lib/aws-route53-targets';
+
 
 interface SapShortcutStackProps extends cdk.StackProps {
   stage: string;
   crmAllowedOrigins: string[];
-  // Optional: uncomment when adding custom domain
-  // domainName?: string;
-  // hostedZoneName?: string;
 }
 
 export class SapShortcutStack extends cdk.Stack {
