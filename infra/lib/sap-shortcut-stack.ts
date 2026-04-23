@@ -24,12 +24,6 @@ export class SapShortcutStack extends cdk.Stack {
     // ========================================================
     // Lambda Function
     // ========================================================
-    const logGroup = new logs.LogGroup(this, 'FnLogGroup', {
-      logGroupName: `/aws/lambda/sap-shortcut-${stage}`,
-      retention: isProd ? logs.RetentionDays.ONE_MONTH : logs.RetentionDays.ONE_WEEK,
-      removalPolicy: cdk.RemovalPolicy.DESTROY,
-    });
-
     const fn = new lambda.Function(this, 'SapShortcutFn', {
       functionName: `sap-shortcut-${stage}`,
       runtime: lambda.Runtime.NODEJS_20_X,
@@ -57,7 +51,10 @@ export class SapShortcutStack extends cdk.Stack {
         // console or via `aws lambda update-function-configuration` after deploy.
         // Never commit the actual key value.
       },
-      logGroup,
+      // logRetention is deprecated in favour of an explicit LogGroup construct, but
+      // the construct fails when the log group already exists (Lambda auto-creates it).
+      // logRetention uses putRetentionPolicy on the existing group, which is safe.
+      logRetention: isProd ? logs.RetentionDays.ONE_MONTH : logs.RetentionDays.ONE_WEEK,
       tracing: isProd ? lambda.Tracing.ACTIVE : lambda.Tracing.DISABLED,
     });
 
