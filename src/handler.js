@@ -10,6 +10,14 @@ const { getConfig } = require('./config-loader');
  */
 exports.handler = async (event) => {
   try {
+    const apiKey = process.env.API_KEY;
+    if (apiKey) {
+      const provided = (event.headers || {})['x-api-key'];
+      if (provided !== apiKey) {
+        return jsonResponse(401, { error: 'Unauthorized' });
+      }
+    }
+
     const query = event.queryStringParameters || {};
 
     // --- Validate tcode ---

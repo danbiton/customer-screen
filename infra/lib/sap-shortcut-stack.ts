@@ -24,6 +24,12 @@ export class SapShortcutStack extends cdk.Stack {
     // ========================================================
     // Lambda Function
     // ========================================================
+    const logGroup = new logs.LogGroup(this, 'FnLogGroup', {
+      logGroupName: `/aws/lambda/sap-shortcut-${stage}`,
+      retention: isProd ? logs.RetentionDays.ONE_MONTH : logs.RetentionDays.ONE_WEEK,
+      removalPolicy: cdk.RemovalPolicy.DESTROY,
+    });
+
     const fn = new lambda.Function(this, 'SapShortcutFn', {
       functionName: `sap-shortcut-${stage}`,
       runtime: lambda.Runtime.NODEJS_20_X,
@@ -47,8 +53,11 @@ export class SapShortcutStack extends cdk.Stack {
         SAP_DEFAULT_LANG: 'HE',
         SAP_DEFAULT_USER: 'bpinst',
         NODE_OPTIONS: '--enable-source-maps',
+        // API_KEY is intentionally absent here — set it manually in the Lambda
+        // console or via `aws lambda update-function-configuration` after deploy.
+        // Never commit the actual key value.
       },
-      logRetention: isProd ? logs.RetentionDays.ONE_MONTH : logs.RetentionDays.ONE_WEEK,
+      logGroup,
       tracing: isProd ? lambda.Tracing.ACTIVE : lambda.Tracing.DISABLED,
     });
 

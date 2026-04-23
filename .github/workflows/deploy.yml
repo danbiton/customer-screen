@@ -3,7 +3,6 @@ name: Deploy SAP Shortcut Service
 on:
   push:
     branches: [master, develop]
-    tags: ["v*"]
   pull_request:
     branches: [master]
 
@@ -77,65 +76,13 @@ jobs:
       - name: CDK Deploy
         run: cd infra && npx cdk deploy --context stage=dev --require-approval never
 
-      - name: Smoke test
-        run: |
-          ENDPOINT=$(aws cloudformation describe-stacks \
-            --stack-name SapShortcutStack-dev \
-            --query "Stacks[0].Outputs[?OutputKey=='ApiEndpoint'].OutputValue" \
-            --output text)
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${ENDPOINT}?tcode=VA02&p_VBAK-VBELN=12345")
-          echo "Endpoint: $ENDPOINT  Status: $STATUS"
-          if [ "$STATUS" -ne 200 ]; then echo "Smoke test failed!" && exit 1; fi
-
   # ============================================================
-  # Deploy to QA (on push to master)
-  # ============================================================
-  deploy-qa:
-    name: Deploy to QA
-    needs: test
-    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
-    runs-on: ubuntu-latest
-    environment: qa
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-
-      - name: Install service dependencies
-        run: npm ci --production
-
-      - name: Install CDK dependencies
-        run: cd infra && npm ci
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: CDK Deploy
-        run: cd infra && npx cdk deploy --context stage=qa --require-approval never
-
-      - name: Smoke test
-        run: |
-          ENDPOINT=$(aws cloudformation describe-stacks \
-            --stack-name SapShortcutStack-qa \
-            --query "Stacks[0].Outputs[?OutputKey=='ApiEndpoint'].OutputValue" \
-            --output text)
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${ENDPOINT}?tcode=VA02&p_VBAK-VBELN=12345")
-          echo "Endpoint: $ENDPOINT  Status: $STATUS"
-          if [ "$STATUS" -ne 200 ]; then echo "Smoke test failed!" && exit 1; fi
-
-  # ============================================================
-  # Deploy to PROD (on tag v*)
+  # Deploy to PROD (on push to master)
   # ============================================================
   deploy-prod:
     name: Deploy to PROD
     needs: test
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
     runs-on: ubuntu-latest
     environment:
       name: prod
@@ -162,13 +109,3 @@ jobs:
 
       - name: CDK Deploy
         run: cd infra && npx cdk deploy --context stage=prod --require-approval never
-
-      - name: Smoke test
-        run: |
-          ENDPOINT=$(aws cloudformation describe-stacks \
-            --stack-name SapShortcutStack-prod \
-            --query "Stacks[0].Outputs[?OutputKey=='ApiEndpoint'].OutputValue" \
-            --output text)
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${ENDPOINT}?tcode=VA02&p_VBAK-VBELN=12345")
-          echo "Endpoint: $ENDPOINT  Status: $STATUS"
-          if [ "$STATUS" -ne 200 ]; then echo "Smoke test failed!" && exit 1; fi

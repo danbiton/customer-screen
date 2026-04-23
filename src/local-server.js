@@ -26,7 +26,10 @@ const server = http.createServer(async (req, res) => {
   // Build a mock API Gateway v2 event
   const event = {
     queryStringParameters: parsed.query,
-    headers: { host: req.headers.host || "localhost" },
+    headers: {
+      host: req.headers.host || "localhost",
+      'x-api-key': req.headers['x-api-key'] || '',
+    },
     requestContext: { http: { method: "GET", path: parsed.pathname } },
   };
 
