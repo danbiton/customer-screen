@@ -2,17 +2,17 @@ name: Deploy SAP Shortcut Service
 
 on:
   push:
-    branches: [main, develop]
-    tags: ['v*']
+    branches: [master, develop]
+    tags: ["v*"]
   pull_request:
-    branches: [main]
+    branches: [master]
 
 env:
-  AWS_REGION: eu-west-1
-  NODE_VERSION: '20'
+  AWS_REGION: eu-north-1
+  NODE_VERSION: "20"
 
 permissions:
-  id-token: write   # OIDC for AWS
+  id-token: write # OIDC for AWS
   contents: read
 
 jobs:
@@ -79,18 +79,21 @@ jobs:
 
       - name: Smoke test
         run: |
-          ENDPOINT="https://dev-sap-shortcut.abra-it.com"
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${ENDPOINT}/api/sap-shortcut?tcode=VA02&p_VBAK-VBELN=12345")
-          echo "Status: $STATUS"
+          ENDPOINT=$(aws cloudformation describe-stacks \
+            --stack-name SapShortcutStack-dev \
+            --query "Stacks[0].Outputs[?OutputKey=='ApiEndpoint'].OutputValue" \
+            --output text)
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${ENDPOINT}?tcode=VA02&p_VBAK-VBELN=12345")
+          echo "Endpoint: $ENDPOINT  Status: $STATUS"
           if [ "$STATUS" -ne 200 ]; then echo "Smoke test failed!" && exit 1; fi
 
   # ============================================================
-  # Deploy to QA (on push to main)
+  # Deploy to QA (on push to master)
   # ============================================================
   deploy-qa:
     name: Deploy to QA
     needs: test
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
     runs-on: ubuntu-latest
     environment: qa
     steps:
@@ -118,9 +121,12 @@ jobs:
 
       - name: Smoke test
         run: |
-          ENDPOINT="https://qa-sap-shortcut.abra-it.com"
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${ENDPOINT}/api/sap-shortcut?tcode=VA02&p_VBAK-VBELN=12345")
-          echo "Status: $STATUS"
+          ENDPOINT=$(aws cloudformation describe-stacks \
+            --stack-name SapShortcutStack-qa \
+            --query "Stacks[0].Outputs[?OutputKey=='ApiEndpoint'].OutputValue" \
+            --output text)
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${ENDPOINT}?tcode=VA02&p_VBAK-VBELN=12345")
+          echo "Endpoint: $ENDPOINT  Status: $STATUS"
           if [ "$STATUS" -ne 200 ]; then echo "Smoke test failed!" && exit 1; fi
 
   # ============================================================
@@ -159,7 +165,10 @@ jobs:
 
       - name: Smoke test
         run: |
-          ENDPOINT="https://sap-shortcut.abra-it.com"
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${ENDPOINT}/api/sap-shortcut?tcode=VA02&p_VBAK-VBELN=12345")
-          echo "Status: $STATUS"
+          ENDPOINT=$(aws cloudformation describe-stacks \
+            --stack-name SapShortcutStack-prod \
+            --query "Stacks[0].Outputs[?OutputKey=='ApiEndpoint'].OutputValue" \
+            --output text)
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${ENDPOINT}?tcode=VA02&p_VBAK-VBELN=12345")
+          echo "Endpoint: $ENDPOINT  Status: $STATUS"
           if [ "$STATUS" -ne 200 ]; then echo "Smoke test failed!" && exit 1; fi
