@@ -2,7 +2,7 @@
 
 const { validateTcode, validateSystemName, extractAndValidateParams, validateTitle } = require('./validators');
 const { buildShortcutContent, generateFilename } = require('./shortcut-builder');
-const { getConfig } = require('./config-loader');
+const { getConfig, getApiKey } = require('./config-loader');
 
 /**
  * AWS Lambda handler for API Gateway HTTP API (v2 payload format).
@@ -10,7 +10,7 @@ const { getConfig } = require('./config-loader');
  */
 exports.handler = async (event) => {
   try {
-    const apiKey = process.env.API_KEY;
+    const apiKey = await getApiKey();
     if (apiKey) {
       const provided = (event.headers || {})['x-api-key'];
       if (provided !== apiKey) {
