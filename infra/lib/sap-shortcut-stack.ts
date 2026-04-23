@@ -6,38 +6,20 @@ import * as logs from 'aws-cdk-lib/aws-logs';
 import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
 import * as cloudwatchActions from 'aws-cdk-lib/aws-cloudwatch-actions';
 import * as sns from 'aws-cdk-lib/aws-sns';
-import * as secretsmanager from 'aws-cdk-lib/aws-secretsmanager';
 import { Construct } from 'constructs';
 import * as path from 'path';
 
-
-
 interface SapShortcutStackProps extends cdk.StackProps {
   stage: string;
-  crmAllowedOrigins: string[];
+  allowedOrigins: string[];
 }
 
 export class SapShortcutStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props: SapShortcutStackProps) {
     super(scope, id, props);
 
-    const { stage, crmAllowedOrigins } = props;
-
-    // ========================================================
-    // Secrets Manager — SAP connection details
-    // ========================================================
-    const sapSecret = new secretsmanager.Secret(this, 'SapSecret', {
-      secretName: `sap-shortcut/${stage}/sap-config`,
-      description: 'SAP system configuration (client, system name, etc.)',
-      generateSecretString: {
-        secretStringTemplate: JSON.stringify({
-          SAP_CLIENT: '100',
-          SAP_SYSTEM_NAME: 'PRD',
-          SAP_DEFAULT_LANG: 'HE',
-        }),
-        generateStringKey: 'placeholder',
-      },
-    });
+    const { stage, allowedOrigins } = props;
+    const isProd = stage === 'prod';
 
     // ========================================================
     // Lambda Function
@@ -61,14 +43,14 @@ export class SapShortcutStack extends cdk.Stack {
       timeout: cdk.Duration.seconds(10),
       environment: {
         STAGE: stage,
-        SECRET_NAME: sapSecret.secretArn,
+        SAP_CLIENT: '100',
+        SAP_DEFAULT_LANG: 'HE',
+        SAP_DEFAULT_USER: 'bpinst',
         NODE_OPTIONS: '--enable-source-maps',
       },
-      logRetention: logs.RetentionDays.ONE_MONTH,
-      tracing: lambda.Tracing.ACTIVE,
+      logRetention: isProd ? logs.RetentionDays.ONE_MONTH : logs.RetentionDays.ONE_WEEK,
+      tracing: isProd ? lambda.Tracing.ACTIVE : lambda.Tracing.DISABLED,
     });
-
-    sapSecret.grantRead(fn);
 
     // ========================================================
     // API Gateway HTTP API
@@ -77,7 +59,7 @@ export class SapShortcutStack extends cdk.Stack {
       apiName: `sap-shortcut-api-${stage}`,
       description: `SAP Shortcut file generator (${stage})`,
       corsPreflight: {
-        allowOrigins: crmAllowedOrigins,
+        allowOrigins: allowedOrigins,
         allowMethods: [apigw.CorsHttpMethod.GET, apigw.CorsHttpMethod.OPTIONS],
         allowHeaders: ['Content-Type', 'Authorization'],
         maxAge: cdk.Duration.hours(1),
@@ -102,46 +84,53 @@ export class SapShortcutStack extends cdk.Stack {
     // ========================================================
     const cfnStage = httpApi.defaultStage?.node.defaultChild as apigw.CfnStage;
     cfnStage.defaultRouteSettings = {
-      throttlingBurstLimit: 50,  // max concurrent requests
-      throttlingRateLimit: 1,    // sustained req/sec (~300 per 5 min)
+      throttlingBurstLimit: 50,
+      throttlingRateLimit: 1,
     };
 
     // ========================================================
-    // CloudWatch Alarms
+    // CloudWatch Alarms (prod only)
     // ========================================================
-    const alarmTopic = new sns.Topic(this, 'AlarmTopic', {
-      topicName: `sap-shortcut-alarms-${stage}`,
-    });
+    if (isProd) {
+      const alarmTopic = new sns.Topic(this, 'AlarmTopic', {
+        topicName: `sap-shortcut-alarms-${stage}`,
+      });
 
-    new cloudwatch.Alarm(this, 'ServerErrorAlarm', {
-      alarmName: `sap-shortcut-5xx-${stage}`,
-      metric: new cloudwatch.Metric({
-        namespace: 'AWS/ApiGateway',
-        metricName: '5xx',
-        dimensionsMap: { ApiId: httpApi.httpApiId },
-        statistic: 'Sum',
-        period: cdk.Duration.minutes(5),
-      }),
-      threshold: 5,
-      evaluationPeriods: 2,
-      treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
-    }).addAlarmAction(new cloudwatchActions.SnsAction(alarmTopic));
+      new cloudwatch.Alarm(this, 'ServerErrorAlarm', {
+        alarmName: `sap-shortcut-5xx-${stage}`,
+        metric: new cloudwatch.Metric({
+          namespace: 'AWS/ApiGateway',
+          metricName: '5xx',
+          dimensionsMap: { ApiId: httpApi.httpApiId },
+          statistic: 'Sum',
+          period: cdk.Duration.minutes(5),
+        }),
+        threshold: 5,
+        evaluationPeriods: 2,
+        treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+      }).addAlarmAction(new cloudwatchActions.SnsAction(alarmTopic));
 
-    new cloudwatch.Alarm(this, 'LatencyAlarm', {
-      alarmName: `sap-shortcut-latency-p95-${stage}`,
-      metric: fn.metricDuration({ statistic: 'p95' }),
-      threshold: 3000,
-      evaluationPeriods: 3,
-      treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
-    }).addAlarmAction(new cloudwatchActions.SnsAction(alarmTopic));
+      new cloudwatch.Alarm(this, 'LatencyAlarm', {
+        alarmName: `sap-shortcut-latency-p95-${stage}`,
+        metric: fn.metricDuration({ statistic: 'p95' }),
+        threshold: 3000,
+        evaluationPeriods: 3,
+        treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+      }).addAlarmAction(new cloudwatchActions.SnsAction(alarmTopic));
 
-    new cloudwatch.Alarm(this, 'LambdaErrorAlarm', {
-      alarmName: `sap-shortcut-lambda-errors-${stage}`,
-      metric: fn.metricErrors({ statistic: 'Sum', period: cdk.Duration.minutes(5) }),
-      threshold: 3,
-      evaluationPeriods: 2,
-      treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
-    }).addAlarmAction(new cloudwatchActions.SnsAction(alarmTopic));
+      new cloudwatch.Alarm(this, 'LambdaErrorAlarm', {
+        alarmName: `sap-shortcut-lambda-errors-${stage}`,
+        metric: fn.metricErrors({ statistic: 'Sum', period: cdk.Duration.minutes(5) }),
+        threshold: 3,
+        evaluationPeriods: 2,
+        treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+      }).addAlarmAction(new cloudwatchActions.SnsAction(alarmTopic));
+
+      new cdk.CfnOutput(this, 'AlarmTopicArn', {
+        value: alarmTopic.topicArn,
+        description: 'SNS topic for CloudWatch alarms — subscribe your email here',
+      });
+    }
 
     // ========================================================
     // Outputs
@@ -149,11 +138,6 @@ export class SapShortcutStack extends cdk.Stack {
     new cdk.CfnOutput(this, 'ApiEndpoint', {
       value: `${httpApi.apiEndpoint}/api/sap-shortcut`,
       description: 'Full API endpoint URL — use this in Postman or CRM config',
-    });
-
-    new cdk.CfnOutput(this, 'AlarmTopicArn', {
-      value: alarmTopic.topicArn,
-      description: 'SNS topic for CloudWatch alarms — subscribe your email here',
     });
   }
 }
