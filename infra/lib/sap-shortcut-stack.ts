@@ -2,7 +2,6 @@ import * as cdk from 'aws-cdk-lib';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as apigw from 'aws-cdk-lib/aws-apigatewayv2';
 import * as apigwIntegrations from 'aws-cdk-lib/aws-apigatewayv2-integrations';
-import * as wafv2 from 'aws-cdk-lib/aws-wafv2';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
 import * as cloudwatchActions from 'aws-cdk-lib/aws-cloudwatch-actions';
@@ -105,58 +104,15 @@ export class SapShortcutStack extends cdk.Stack {
     });
 
     // ========================================================
-    // WAF v2 — Rate Limiting
+    // Rate Limiting — API Gateway stage throttling
+    // Note: WAF WebACLAssociation does not support HTTP API (v2) ARNs,
+    // only REST API (v1). Using built-in stage throttling instead.
     // ========================================================
-    const webAcl = new wafv2.CfnWebACL(this, 'WebAcl', {
-      name: `sap-shortcut-waf-${stage}`,
-      scope: 'REGIONAL',
-      defaultAction: { allow: {} },
-      visibilityConfig: {
-        sampledRequestsEnabled: true,
-        cloudWatchMetricsEnabled: true,
-        metricName: `sap-shortcut-waf-${stage}`,
-      },
-      rules: [
-        {
-          name: 'RateLimitPerIP',
-          priority: 1,
-          action: { block: {} },
-          visibilityConfig: {
-            sampledRequestsEnabled: true,
-            cloudWatchMetricsEnabled: true,
-            metricName: `sap-shortcut-ratelimit-${stage}`,
-          },
-          statement: {
-            rateBasedStatement: {
-              limit: 300,
-              aggregateKeyType: 'IP',
-            },
-          },
-        },
-        {
-          name: 'AWSManagedRulesCommonRuleSet',
-          priority: 2,
-          overrideAction: { none: {} },
-          visibilityConfig: {
-            sampledRequestsEnabled: true,
-            cloudWatchMetricsEnabled: true,
-            metricName: `sap-shortcut-common-rules-${stage}`,
-          },
-          statement: {
-            managedRuleGroupStatement: {
-              vendorName: 'AWS',
-              name: 'AWSManagedRulesCommonRuleSet',
-            },
-          },
-        },
-      ],
-    });
-
-    const stageArn = `arn:aws:apigateway:${this.region}::/apis/${httpApi.httpApiId}/stages/$default`;
-    new wafv2.CfnWebACLAssociation(this, 'WebAclAssociation', {
-      webAclArn: webAcl.attrArn,
-      resourceArn: stageArn,
-    });
+    const cfnStage = httpApi.defaultStage?.node.defaultChild as apigw.CfnStage;
+    cfnStage.defaultRouteSettings = {
+      throttlingBurstLimit: 50,  // max concurrent requests
+      throttlingRateLimit: 1,    // sustained req/sec (~300 per 5 min)
+    };
 
     // ========================================================
     // CloudWatch Alarms
