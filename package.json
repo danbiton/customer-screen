@@ -11,6 +11,7 @@
     "package": "zip -r function.zip src/ node_modules/ package.json"
   },
   "dependencies": {
+    "@aws-sdk/client-secrets-manager": "^3.0.0",
     "iconv-lite": "^0.6.3"
   },
   "devDependencies": {

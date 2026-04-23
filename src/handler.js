@@ -3,6 +3,7 @@
 const { validateTcode, extractAndValidateParams, validateTitle } = require('./validators');
 const { resolveEnv } = require('./env-resolver');
 const { buildShortcutContent, generateFilename } = require('./shortcut-builder');
+const { getConfig } = require('./config-loader');
 
 /**
  * AWS Lambda handler for API Gateway HTTP API (v2 payload format).
@@ -35,9 +36,10 @@ exports.handler = async (event) => {
     // --- Resolve context ---
     // In v1 (no auth): username and language come from query params or defaults.
     // TODO: In v2, extract from JWT/session: req.user.username, req.user.language
-    const username = query.user || process.env.SAP_DEFAULT_USER || 'UNKNOWN';
-    const language = (query.lang || process.env.SAP_DEFAULT_LANG || 'HE').toUpperCase();
-    const client = query['sap-client'] || process.env.SAP_CLIENT || '100';
+    const config = await getConfig();
+    const username = query.user || config.sapDefaultUser;
+    const language = (query.lang || config.sapDefaultLang).toUpperCase();
+    const client = query['sap-client'] || config.sapClient;
     const systemName = resolveEnv(host);
 
     // --- Build .SAP file ---
