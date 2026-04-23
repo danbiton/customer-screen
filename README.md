@@ -1,43 +1,50 @@
 # SAP Shortcut Service
 
-Node.js service that generates SAP Shortcut (.SAP) files for seamless CRM-to-SAP navigation.
-Deployed as an AWS Lambda behind API Gateway, designed for integration with SAP CRM Sales & Service Cloud v2 Transaction Launchers.
+Node.js service that generates SAP Shortcut (.SAP) files for seamless navigation into SAP transactions.
+Deployed as an AWS Lambda behind API Gateway HTTP API.
 
 ## How It Works
 
-1. CRM Transaction Launcher sends user to: `https://sap-shortcut.abra-it.com/api/sap-shortcut?tcode=VA02&p_VBAK-VBELN=12345`
-2. Service generates a `.SAP` file with the transaction code and parameters
-3. Browser downloads the file, which auto-opens SAP Logon at the correct transaction
+1. Caller sends user to: `/api/sap-shortcut?tcode=VA02&system=PRD&p_VBAK-VBELN=12345`
+2. Service validates the request (API key + input params) and generates a `.SAP` file
+3. Browser downloads the file, which auto-opens SAP Logon at the correct transaction and record
 
 ## API
 
 ```
-GET /api/sap-shortcut?tcode={TCODE}&title={TITLE}&p_{KEY}={VALUE}...
+GET /api/sap-shortcut?tcode={TCODE}&system={SYSTEM}&title={TITLE}&p_{KEY}={VALUE}...
 ```
 
 | Parameter | Required | Description |
 |-----------|----------|-------------|
 | `tcode` | Yes | SAP transaction code (e.g., `VA02`, `IW52`, `RECN`) |
+| `system` | Yes | SAP system name (e.g., `PRD`, `ERD`) |
 | `title` | No | Window title in SAP (default: "SAP Transaction") |
 | `p_*` | No | Transaction parameters — prefix with `p_` (e.g., `p_VBAK-VBELN=12345`) |
-| `user` | No | SAP username (v1 only — will come from JWT in v2) |
+| `user` | No | SAP username (default from env) |
 | `lang` | No | Language code (default: `HE`) |
 | `sap-client` | No | SAP client number (default from env: `100`) |
 
-### Example URLs for CRM Configuration
+### Authentication
+
+All requests must include the `X-Api-Key` header:
+```
+X-Api-Key: <your-secret-key>
+```
+
+The key is set as the `API_KEY` environment variable on the Lambda. If `API_KEY` is not set (e.g. local dev), auth is skipped.
+
+### Example Requests
 
 ```
 # Order (VA02)
-/api/sap-shortcut?tcode=VA02&title=פתיחת%20הזמנה&p_VBAK-VBELN={VBELN}
+/api/sap-shortcut?tcode=VA02&system=PRD&title=Order&p_VBAK-VBELN=12345
 
 # Notification (IW52)
-/api/sap-shortcut?tcode=IW52&title=הודעה&p_RIWO00-QMNUM={NOTIF_ID}
+/api/sap-shortcut?tcode=IW52&system=PRD&p_RIWO00-QMNUM=99999
 
 # Contract (RECN)
-/api/sap-shortcut?tcode=RECN&title=חוזה&p_RECN_CONTRACT_X-BUKRS=0300&p_RECN_CONTRACT_X-RECNNR={CONTRACT_ID}
-
-# Contract Account (CAA3)
-/api/sap-shortcut?tcode=CAA3&title=חשבון%20חוזה&p_FKKVKP-VKONT={CONTRACT_ACCOUNT_ID}
+/api/sap-shortcut?tcode=RECN&system=PRD&p_RECN_CONTRACT_X-BUKRS=0300&p_RECN_CONTRACT_X-RECNNR=123
 ```
 
 ## Project Structure
@@ -45,17 +52,17 @@ GET /api/sap-shortcut?tcode={TCODE}&title={TITLE}&p_{KEY}={VALUE}...
 ```
 sap-shortcut-service/
 ├── src/
-│   ├── handler.js           # Lambda handler (main entry point)
-│   ├── validators.js         # Input validation (tcode, params, title)
-│   ├── shortcut-builder.js   # .SAP file content builder
-│   ├── env-resolver.js       # SAP environment resolution from hostname
+│   ├── handler.js           # Lambda handler — API key check, validation, file build
+│   ├── validators.js         # Input validation (tcode, system, params, title)
+│   ├── shortcut-builder.js   # .SAP file content builder (Windows-1255 encoded)
+│   ├── config-loader.js      # SAP defaults from env vars
 │   └── local-server.js       # Local dev server wrapper
 ├── test/                     # Jest unit tests
 ├── infra/                    # AWS CDK infrastructure
 │   ├── bin/app.ts
 │   └── lib/sap-shortcut-stack.ts
 ├── .github/workflows/
-│   └── deploy.yml            # CI/CD pipeline (dev → qa → prod)
+│   └── deploy.yml            # CI/CD pipeline
 └── package.json
 ```
 
@@ -63,8 +70,9 @@ sap-shortcut-service/
 
 ```bash
 npm install
+cp .env.example .env   # set SAP_CLIENT, SAP_DEFAULT_LANG, SAP_DEFAULT_USER (API_KEY optional)
 npm start
-# Visit: http://localhost:3000/api/sap-shortcut?tcode=VA02&p_VBAK-VBELN=12345
+# Visit: http://localhost:3000/api/sap-shortcut?tcode=VA02&system=PRD&p_VBAK-VBELN=12345
 ```
 
 ## Testing
@@ -80,61 +88,65 @@ npm run test:watch  # Watch mode
 
 - AWS CLI configured with appropriate credentials
 - Node.js 20+
-- CDK CLI: `npm install -g aws-cdk`
+- CDK bootstrapped in the target account/region: `npx cdk bootstrap aws://ACCOUNT_ID/REGION`
 
-### Deploy to a stage
+### Deploy manually
 
 ```bash
 cd infra
 npm install
-npx cdk deploy --context stage=dev    # or qa, prod
+npx cdk deploy --context stage=dev    # or prod
 ```
 
 ### CI/CD Pipeline
 
-- Push to `develop` → deploys to **dev**
-- Push to `main` → deploys to **qa**
-- Tag `v*` → deploys to **prod** (requires manual approval)
+| Trigger | Action |
+|---------|--------|
+| Push to `develop` | Deploy to **dev** |
+| Push to `master` | Deploy to **prod** (requires manual approval in GitHub) |
 
-### Required GitHub Secrets
+### Required GitHub Setup
 
+**Secret** (Settings → Secrets → Actions):
 | Secret | Description |
 |--------|-------------|
 | `AWS_DEPLOY_ROLE_ARN` | IAM role ARN for OIDC-based deployment |
 
-### Required GitHub Environments
+**Environments** (Settings → Environments):
+- `dev` — no protection rules
+- `prod` — add yourself as a required reviewer for the approval gate
 
-Create `dev`, `qa`, and `prod` environments. Add a required reviewer to `prod` for approval gates.
+### Setting the API Key after deploy
+
+CDK does not write `API_KEY` (never commit secrets). Set it manually after each deploy:
+
+```bash
+aws lambda update-function-configuration \
+  --function-name sap-shortcut-prod \
+  --environment "Variables={STAGE=prod,SAP_CLIENT=100,SAP_DEFAULT_LANG=HE,SAP_DEFAULT_USER=bpinst,NODE_OPTIONS=--enable-source-maps,API_KEY=your-secret-key}" \
+  --region eu-north-1
+```
 
 ## AWS Architecture
 
-Lambda → API Gateway HTTP API → Custom Domain (ACM + Route53) → WAF (rate limiting + managed rules)
+```
+Caller → API Gateway HTTP API → Lambda (Node 20)
+```
 
-Monitoring: CloudWatch Logs + Metrics + SNS Alarms (5xx, latency p95, Lambda errors)
-
-Secrets: AWS Secrets Manager for SAP configuration
+- **Rate limiting:** API Gateway stage throttling (50 burst / 1 req/s)
+- **Monitoring (prod only):** CloudWatch alarms for 5xx errors, latency p95, Lambda errors → SNS topic
+- **Tracing (prod only):** AWS X-Ray
+- **Logs:** 1 month retention (prod), 1 week (dev)
 
 ## Security
 
-- WAF rate limiting: 300 requests / 5 min per IP
-- CORS whitelist for CRM domains only
-- Input validation: tcode regex, param key regex, forbidden characters in values
+- API key authentication via `X-Api-Key` header
+- Input validation: tcode regex, system regex, param key regex, forbidden characters in values
+- Rate limiting via API Gateway throttling
 - No PII in URLs — only business object IDs
-
-## Environment Resolution
-
-The service resolves the SAP system name from the request hostname:
-
-| Hostname prefix | SAP System |
-|----------------|------------|
-| `ssapcrp01`, `ssapprd01` | PRD |
-| `ssapcrt01`, `ssapert01` | ERT |
-| `gsapcrq01`, `gsaperq01` | ERQ |
-| (other) | ERD (or `SAP_SYSTEM_NAME` env var) |
 
 ## TODO (v2)
 
-- [ ] JWT/SSO authentication — extract user and language from CRM session
+- [ ] JWT/SSO authentication — extract user and language from session token
 - [ ] Return 401 for unauthenticated requests
-- [ ] Read SAP config from Secrets Manager at runtime
-- [ ] Add integration tests against actual CRM environment
+- [ ] Integration tests
