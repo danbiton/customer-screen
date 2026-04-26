@@ -28,7 +28,6 @@ const server = http.createServer(async (req, res) => {
     queryStringParameters: parsed.query,
     headers: {
       host: req.headers.host || "localhost",
-      'x-api-key': req.headers['x-api-key'] || '',
     },
     requestContext: { http: { method: "GET", path: parsed.pathname } },
   };

@@ -12,37 +12,6 @@ function makeEvent(queryParams = {}, headers = {}) {
 
 const VALID = { tcode: 'VA02', system: 'S4H_1' };
 
-describe('API key auth', () => {
-  const OLD_ENV = process.env;
-
-  beforeEach(() => { process.env = { ...OLD_ENV }; });
-  afterEach(() => { process.env = OLD_ENV; });
-
-  test('returns 401 when API_KEY is set and header is missing', async () => {
-    process.env.API_KEY = 'secret123';
-    const res = await handler(makeEvent(VALID));
-    expect(res.statusCode).toBe(401);
-  });
-
-  test('returns 401 when API_KEY is set and header is wrong', async () => {
-    process.env.API_KEY = 'secret123';
-    const res = await handler(makeEvent(VALID, { 'x-api-key': 'wrong' }));
-    expect(res.statusCode).toBe(401);
-  });
-
-  test('returns 200 when API_KEY is set and header matches', async () => {
-    process.env.API_KEY = 'secret123';
-    const res = await handler(makeEvent(VALID, { 'x-api-key': 'secret123' }));
-    expect(res.statusCode).toBe(200);
-  });
-
-  test('skips auth check when API_KEY env var is not set', async () => {
-    delete process.env.API_KEY;
-    const res = await handler(makeEvent(VALID));
-    expect(res.statusCode).toBe(200);
-  });
-});
-
 describe('Lambda handler', () => {
   test('returns 400 when tcode is missing', async () => {
     const res = await handler(makeEvent({}));

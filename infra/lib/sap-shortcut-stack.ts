@@ -1,5 +1,4 @@
 import * as cdk from 'aws-cdk-lib';
-import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as apigw from 'aws-cdk-lib/aws-apigatewayv2';
 import * as apigwIntegrations from 'aws-cdk-lib/aws-apigatewayv2-integrations';
@@ -48,7 +47,6 @@ export class SapShortcutStack extends cdk.Stack {
         SAP_DEFAULT_LANG: 'HE',
         SAP_DEFAULT_USER: 'bpinst',
         NODE_OPTIONS: '--enable-source-maps',
-        SSM_API_KEY_PARAM: `/sap-shortcut/${stage}/api-key`,
       },
       // logRetention is deprecated in favour of an explicit LogGroup construct, but
       // the construct fails when the log group already exists (Lambda auto-creates it).
@@ -56,13 +54,6 @@ export class SapShortcutStack extends cdk.Stack {
       logRetention: isProd ? logs.RetentionDays.ONE_MONTH : logs.RetentionDays.ONE_WEEK,
       tracing: isProd ? lambda.Tracing.ACTIVE : lambda.Tracing.DISABLED,
     });
-
-    // Grant Lambda read access to its API key in SSM Parameter Store.
-    // The parameter itself is created manually (never committed to code).
-    fn.addToRolePolicy(new iam.PolicyStatement({
-      actions: ['ssm:GetParameter'],
-      resources: [`arn:aws:ssm:${this.region}:${this.account}:parameter/sap-shortcut/${stage}/api-key`],
-    }));
 
     // ========================================================
     // API Gateway HTTP API

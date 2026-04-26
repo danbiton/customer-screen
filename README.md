@@ -6,7 +6,7 @@ Deployed as an AWS Lambda behind API Gateway HTTP API.
 ## How It Works
 
 1. Caller sends user to: `/api/sap-shortcut?tcode=VA02&system=PRD&p_VBAK-VBELN=12345`
-2. Service validates the request (API key + input params) and generates a `.SAP` file
+2. Service validates the request (input params) and generates a `.SAP` file
 3. Browser downloads the file, which auto-opens SAP Logon at the correct transaction and record
 
 ## API
@@ -24,15 +24,6 @@ GET /api/sap-shortcut?tcode={TCODE}&system={SYSTEM}&title={TITLE}&p_{KEY}={VALUE
 | `user` | No | SAP username (default from env) |
 | `lang` | No | Language code (default: `HE`) |
 | `sap-client` | No | SAP client number (default from env: `100`) |
-
-### Authentication
-
-All requests must include the `X-Api-Key` header:
-```
-X-Api-Key: <your-secret-key>
-```
-
-The key is set as the `API_KEY` environment variable on the Lambda. If `API_KEY` is not set (e.g. local dev), auth is skipped.
 
 ### Example Requests
 
@@ -52,7 +43,7 @@ The key is set as the `API_KEY` environment variable on the Lambda. If `API_KEY`
 ```
 sap-shortcut-service/
 ├── src/
-│   ├── handler.js           # Lambda handler — API key check, validation, file build
+│   ├── handler.js           # Lambda handler — validation, file build
 │   ├── validators.js         # Input validation (tcode, system, params, title)
 │   ├── shortcut-builder.js   # .SAP file content builder (Windows-1255 encoded)
 │   ├── config-loader.js      # SAP defaults from env vars
@@ -70,7 +61,7 @@ sap-shortcut-service/
 
 ```bash
 npm install
-cp .env.example .env   # set SAP_CLIENT, SAP_DEFAULT_LANG, SAP_DEFAULT_USER (API_KEY optional)
+cp .env.example .env   # set SAP_CLIENT, SAP_DEFAULT_LANG, SAP_DEFAULT_USER
 npm start
 # Visit: http://localhost:3000/api/sap-shortcut?tcode=VA02&system=PRD&p_VBAK-VBELN=12345
 ```
@@ -116,17 +107,6 @@ npx cdk deploy --context stage=dev    # or prod
 - `dev` — no protection rules
 - `prod` — add yourself as a required reviewer for the approval gate
 
-### Setting the API Key after deploy
-
-CDK does not write `API_KEY` (never commit secrets). Set it manually after each deploy:
-
-```bash
-aws lambda update-function-configuration \
-  --function-name sap-shortcut-prod \
-  --environment "Variables={STAGE=prod,SAP_CLIENT=100,SAP_DEFAULT_LANG=HE,SAP_DEFAULT_USER=bpinst,NODE_OPTIONS=--enable-source-maps,API_KEY=your-secret-key}" \
-  --region eu-north-1
-```
-
 ## AWS Architecture
 
 ```
@@ -140,7 +120,6 @@ Caller → API Gateway HTTP API → Lambda (Node 20)
 
 ## Security
 
-- API key authentication via `X-Api-Key` header
 - Input validation: tcode regex, system regex, param key regex, forbidden characters in values
 - Rate limiting via API Gateway throttling
 - No PII in URLs — only business object IDs
@@ -148,5 +127,4 @@ Caller → API Gateway HTTP API → Lambda (Node 20)
 ## TODO (v2)
 
 - [ ] JWT/SSO authentication — extract user and language from session token
-- [ ] Return 401 for unauthenticated requests
 - [ ] Integration tests
