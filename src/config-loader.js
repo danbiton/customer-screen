@@ -8,7 +8,7 @@ async function getConfig() {
   cachedConfig = {
     sapClient: process.env.SAP_CLIENT || "100",
     sapDefaultLang: process.env.SAP_DEFAULT_LANG || "HE",
-    sapDefaultUser: process.env.SAP_DEFAULT_USER || "bpinst",
+    sapDefaultUser: process.env.SAP_DEFAULT_USER || "DEFAULT",
   };
   return cachedConfig;
 }

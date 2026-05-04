@@ -14,7 +14,7 @@ describe('getConfig', () => {
     const config = await getConfig();
     expect(config.sapClient).toBe('100');
     expect(config.sapDefaultLang).toBe('HE');
-    expect(config.sapDefaultUser).toBe('bpinst');
+    expect(config.sapDefaultUser).toBe('DEFAULT');
   });
 
   test('respects SAP_CLIENT / SAP_DEFAULT_LANG / SAP_DEFAULT_USER env vars', async () => {

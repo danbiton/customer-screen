@@ -45,7 +45,7 @@ export class SapShortcutStack extends cdk.Stack {
         STAGE: stage,
         SAP_CLIENT: '100',
         SAP_DEFAULT_LANG: 'HE',
-        SAP_DEFAULT_USER: 'bpinst',
+        SAP_DEFAULT_USER: 'DEFAULT',
         NODE_OPTIONS: '--enable-source-maps',
       },
       // logRetention is deprecated in favour of an explicit LogGroup construct, but

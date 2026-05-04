@@ -58,7 +58,7 @@ npx cdk diff --context stage=dev
 | `PORT` | `local-server.js` | `3000` | Local dev only |
 | `SAP_CLIENT` | `config-loader.js` | `100` | Overridable per request via `sap-client` param |
 | `SAP_DEFAULT_LANG` | `config-loader.js` | `HE` | Overridable per request via `lang` param |
-| `SAP_DEFAULT_USER` | `config-loader.js` | `bpinst` | Overridable per request via `user` param |
+| `SAP_DEFAULT_USER` | `config-loader.js` | `DEFAULT` | Overridable per request via `user` param |
 | `CDK_DEFAULT_ACCOUNT` | `infra/bin/app.ts` | — | Set by AWS CLI/OIDC |
 | `CDK_DEFAULT_REGION` | `infra/bin/app.ts` | `eu-west-1` | — |
 
