@@ -1,6 +1,6 @@
 'use strict';
 
-const { validateTcode, validateSystemName, extractAndValidateParams, validateTitle } = require('./validators');
+const { validateTcode, validateClient, validateSystemName, extractAndValidateParams, validateTitle } = require('./validators');
 const { buildShortcutContent, generateFilename } = require('./shortcut-builder');
 const { getConfig } = require('./config-loader');
 
@@ -12,12 +12,11 @@ exports.handler = async (event) => {
   try {
     const query = event.queryStringParameters || {};
 
-    // --- Validate tcode ---
-    const tcodeResult = validateTcode(query.tcode);
-    if (!tcodeResult.valid) {
-      return jsonResponse(400, { error: tcodeResult.error });
+    // --- Validate client (mandatory) ---
+    const clientResult = validateClient(query['sap-client']);
+    if (!clientResult.valid) {
+      return jsonResponse(400, { error: clientResult.error });
     }
-    const tcode = query.tcode;
 
     // --- Validate system ---
     const systemResult = validateSystemName(query.system);
@@ -25,8 +24,16 @@ exports.handler = async (event) => {
       return jsonResponse(400, { error: systemResult.error });
     }
 
+    // --- Validate tcode (optional — absent means open home screen) ---
+    const tcodeResult = validateTcode(query.tcode);
+    if (!tcodeResult.valid) {
+      return jsonResponse(400, { error: tcodeResult.error });
+    }
+    const tcode = tcodeResult.sanitized; // null when not provided
+
     // --- Validate title ---
-    const titleResult = validateTitle(query.title);
+    const defaultTitle = tcode ? 'SAP Transaction' : 'SAP Home';
+    const titleResult = validateTitle(query.title, defaultTitle);
     if (!titleResult.valid) {
       return jsonResponse(400, { error: titleResult.error });
     }
@@ -43,7 +50,7 @@ exports.handler = async (event) => {
     const config = await getConfig();
     const username = query.user || config.sapDefaultUser;
     const language = (query.lang || config.sapDefaultLang).toUpperCase();
-    const client = query['sap-client'] || config.sapClient;
+    const client = clientResult.sanitized;
     const systemName = query.system.trim();
 
     // --- Build .SAP file ---

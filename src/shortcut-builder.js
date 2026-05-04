@@ -18,9 +18,9 @@ const iconv = require('iconv-lite');
 function buildShortcutContent(opts) {
   const { systemName, client, username, language, tcode, title, params = [] } = opts;
 
-  // Build Command string: *TCODE KEY1=VAL1;KEY2=VAL2;
+  // Build Command string: *TCODE KEY1=VAL1;KEY2=VAL2; (empty when no tcode — opens home screen)
   const paramStr = params.map((p) => `${p.key}=${p.value};`).join('');
-  const command = `*${tcode.toUpperCase()}${paramStr ? ' ' + paramStr : ''}`;
+  const command = tcode ? `*${tcode.toUpperCase()}${paramStr ? ' ' + paramStr : ''}` : '';
 
   const content = [
     '[System]',
@@ -57,7 +57,8 @@ function buildShortcutContent(opts) {
  * @returns {string}
  */
 function generateFilename(tcode) {
-  return `${tcode.toUpperCase()}_${Date.now()}.SAP`;
+  const prefix = tcode ? tcode.toUpperCase() : 'SAP_HOME';
+  return `${prefix}_${Date.now()}.SAP`;
 }
 
 module.exports = { buildShortcutContent, generateFilename };

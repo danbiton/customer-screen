@@ -80,6 +80,23 @@ describe('buildShortcutContent', () => {
     const lines = content.split('\r\n');
     expect(lines.length).toBeGreaterThan(5);
   });
+
+  test('builds command as empty when no tcode (home screen)', () => {
+    const buffer = buildShortcutContent({
+      systemName: 'PRD',
+      client: '100',
+      username: 'USER1',
+      language: 'EN',
+      tcode: null,
+      title: 'SAP Home',
+      params: [],
+    });
+
+    const content = buffer.toString('utf8').replace(/^﻿/, '');
+    expect(content).toContain('Command=\r\n');
+    expect(content).toContain('Title=SAP Home');
+    expect(content).toContain('Type=Transaction');
+  });
 });
 
 describe('generateFilename', () => {
@@ -91,5 +108,10 @@ describe('generateFilename', () => {
   test('uppercases tcode', () => {
     const filename = generateFilename('va02');
     expect(filename).toMatch(/^VA02_/);
+  });
+
+  test('uses SAP_HOME prefix when no tcode', () => {
+    const filename = generateFilename(null);
+    expect(filename).toMatch(/^SAP_HOME_\d+\.SAP$/);
   });
 });

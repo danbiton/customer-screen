@@ -6,18 +6,30 @@ const BAD_VALUE_CHARS = /[\n\r;=]/;
 const SYSTEM_RGX = /^[A-Z0-9_]{1,50}$/i;
 
 /**
- * Validate SAP transaction code.
- * @param {string} tcode
- * @returns {{ valid: boolean, error?: string }}
+ * Validate SAP transaction code (optional — null/undefined/empty means open home screen).
+ * @param {string|null|undefined} tcode
+ * @returns {{ valid: boolean, sanitized: string|null, error?: string }}
  */
 function validateTcode(tcode) {
   if (!tcode) {
-    return { valid: false, error: 'Missing required parameter: tcode' };
+    return { valid: true, sanitized: null };
   }
   if (!TCODE_RGX.test(tcode)) {
     return { valid: false, error: `Invalid tcode format: ${tcode}. Must match ${TCODE_RGX}` };
   }
-  return { valid: true };
+  return { valid: true, sanitized: tcode.toUpperCase() };
+}
+
+/**
+ * Validate SAP client number (mandatory query param).
+ * @param {string|null|undefined} client
+ * @returns {{ valid: boolean, sanitized?: string, error?: string }}
+ */
+function validateClient(client) {
+  if (!client || !String(client).trim()) {
+    return { valid: false, error: 'Missing required parameter: sap-client' };
+  }
+  return { valid: true, sanitized: String(client).trim() };
 }
 
 /**
@@ -69,11 +81,12 @@ function validateSystemName(system) {
 /**
  * Validate title (optional, but sanitize if present).
  * @param {string} title
+ * @param {string} [defaultTitle='SAP Transaction']
  * @returns {{ valid: boolean, sanitized: string, error?: string }}
  */
-function validateTitle(title) {
+function validateTitle(title, defaultTitle = 'SAP Transaction') {
   if (!title) {
-    return { valid: true, sanitized: 'SAP Transaction' };
+    return { valid: true, sanitized: defaultTitle };
   }
   // Remove control characters but allow Unicode (Hebrew, etc.)
   const sanitized = title.replace(/[\x00-\x1f\x7f]/g, '');
@@ -85,6 +98,7 @@ function validateTitle(title) {
 
 module.exports = {
   validateTcode,
+  validateClient,
   validateSystemName,
   extractAndValidateParams,
   validateTitle,

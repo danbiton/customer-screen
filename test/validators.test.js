@@ -1,16 +1,16 @@
 'use strict';
 
-const { validateTcode, validateSystemName, extractAndValidateParams, validateTitle } = require('../src/validators');
+const { validateTcode, validateClient, validateSystemName, extractAndValidateParams, validateTitle } = require('../src/validators');
 
 describe('validateTcode', () => {
-  test('rejects missing tcode', () => {
-    expect(validateTcode(null).valid).toBe(false);
-    expect(validateTcode(undefined).valid).toBe(false);
-    expect(validateTcode('').valid).toBe(false);
+  test('returns valid with null sanitized when tcode is absent', () => {
+    expect(validateTcode(null)).toEqual({ valid: true, sanitized: null });
+    expect(validateTcode(undefined)).toEqual({ valid: true, sanitized: null });
+    expect(validateTcode('')).toEqual({ valid: true, sanitized: null });
   });
 
-  test('accepts valid tcodes', () => {
-    expect(validateTcode('VA02').valid).toBe(true);
+  test('accepts valid tcodes and uppercases them', () => {
+    expect(validateTcode('VA02')).toEqual({ valid: true, sanitized: 'VA02' });
     expect(validateTcode('IW52').valid).toBe(true);
     expect(validateTcode('RECN').valid).toBe(true);
     expect(validateTcode('CAA3').valid).toBe(true);
@@ -23,6 +23,22 @@ describe('validateTcode', () => {
     expect(validateTcode('VA02;DROP').valid).toBe(false); // semicolon
     expect(validateTcode('A'.repeat(21)).valid).toBe(false); // too long
     expect(validateTcode('va02!').valid).toBe(false); // special char
+  });
+});
+
+describe('validateClient', () => {
+  test('rejects missing or empty client', () => {
+    expect(validateClient(null).valid).toBe(false);
+    expect(validateClient(undefined).valid).toBe(false);
+    expect(validateClient('').valid).toBe(false);
+    expect(validateClient('   ').valid).toBe(false);
+    expect(validateClient(null).error).toContain('sap-client');
+  });
+
+  test('accepts a non-empty client and trims whitespace', () => {
+    expect(validateClient('100')).toEqual({ valid: true, sanitized: '100' });
+    expect(validateClient(' 200 ')).toEqual({ valid: true, sanitized: '200' });
+    expect(validateClient('001')).toEqual({ valid: true, sanitized: '001' });
   });
 });
 
