@@ -10,7 +10,7 @@
     "dev": "ts-node src/server.ts",
     "test": "jest --coverage",
     "test:watch": "jest --watch",
-    "lint": "eslint src/ test/",
+    "lint": "eslint --no-error-on-unmatched-pattern src/ test/",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
