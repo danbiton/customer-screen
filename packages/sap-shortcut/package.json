@@ -1,0 +1,33 @@
+{
+  "name": "@customer-screen/sap-shortcut",
+  "version": "1.0.0",
+  "description": "SAP Shortcut (.SAP) file generator service — Lambda entry point",
+  "private": true,
+  "main": "src/handler.js",
+  "scripts": {
+    "start": "node src/local-server.js",
+    "test": "jest --coverage",
+    "test:watch": "jest --watch",
+    "lint": "eslint src/ test/",
+    "typecheck": "echo 'sap-shortcut is CommonJS — no typecheck step'"
+  },
+  "dependencies": {
+    "iconv-lite": "^0.6.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "dotenv": "^17.4.2",
+    "eslint": "^8.56.0",
+    "jest": "^29.7.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "collectCoverageFrom": [
+      "src/**/*.js",
+      "!src/local-server.js"
+    ]
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

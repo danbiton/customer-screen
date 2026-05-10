@@ -28,11 +28,8 @@ export class SapShortcutStack extends cdk.Stack {
       functionName: `sap-shortcut-${stage}`,
       runtime: lambda.Runtime.NODEJS_20_X,
       handler: 'src/handler.handler',
-      code: lambda.Code.fromAsset(path.join(__dirname, '..', '..'), {
+      code: lambda.Code.fromAsset(path.join(__dirname, '..', '..', 'packages', 'sap-shortcut'), {
         exclude: [
-          'infra/**',
-          '.github/**',
-          'test/**',
           '.git/**',
           '*.md',
           '.eslintrc*',

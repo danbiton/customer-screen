@@ -1,29 +1,36 @@
-# Dependencies
+# ── Dependencies ──────────────────────────────────────────────────────────────
 node_modules/
-infra/node_modules/
 
-# Build outputs
+# ── Build outputs ─────────────────────────────────────────────────────────────
 dist/
-infra/dist/
 *.js.map
 *.tsbuildinfo
 
-# CDK
+# ── CDK ───────────────────────────────────────────────────────────────────────
 cdk.out/
-infra/cdk.out/
 
-# Test / coverage
+# ── Test / coverage ───────────────────────────────────────────────────────────
 coverage/
 
-# Lambda package
+# ── Lambda zip ────────────────────────────────────────────────────────────────
 function.zip
 
-# Environment secrets
+# ── Environment secrets — never commit ────────────────────────────────────────
 .env
 .env.local
 .env.*.local
 
-# OS / editor
+# ── pnpm ──────────────────────────────────────────────────────────────────────
+.pnpm-store/
+.pnpm-debug.log
+
+# ── Pre-monorepo artefacts at root (delete with scripts/setup-rename.ps1) ─────
+/src/
+/test/
+/package-lock.json
+/_tmp_6_*
+
+# ── OS / editor ───────────────────────────────────────────────────────────────
 .DS_Store
 Thumbs.db
 .vscode/

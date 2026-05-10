@@ -1,0 +1,80 @@
+name: PR Checks
+
+on:
+  pull_request:
+    branches: [master, develop]
+
+env:
+  NODE_VERSION: "20"
+
+permissions:
+  contents: read
+
+jobs:
+  # ──────────────────────────────────────────────────────────────────────────
+  # Lint + Type-check + Test + Build (all packages via npm workspaces)
+  # ──────────────────────────────────────────────────────────────────────────
+  ci:
+    name: Lint / Type-check / Test / Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint --workspaces --if-present
+
+      - name: Type-check
+        run: npm run typecheck --workspaces --if-present
+
+      - name: Unit tests
+        run: npm run test --workspaces --if-present
+
+      - name: Build packages
+        run: npm run build --workspaces --if-present
+
+      - name: Upload test coverage
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: |
+            packages/*/coverage/
+            packages/sap-shortcut/coverage/
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # CDK Synth — verify the infra compiles cleanly on every PR
+  # ──────────────────────────────────────────────────────────────────────────
+  infra-synth:
+    name: CDK Synth (dev)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install root + infra dependencies
+        run: |
+          npm ci
+          cd infra && npm ci
+
+      - name: Build BFF (needed for NodejsFunction bundling reference)
+        run: npm run build --workspace=packages/bff
+
+      - name: CDK Synth
+        run: cd infra && npx cdk synth --context stage=dev --quiet
+        env:
+          CDK_DEFAULT_ACCOUNT: "000000000000"
+          CDK_DEFAULT_REGION: "il-central-1"

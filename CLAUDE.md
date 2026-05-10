@@ -1,78 +1,205 @@
-# SAP Shortcut Service — Claude Context
+# Customer Screen — Claude Context
 
 ## What This Project Does
-Generates SAP Shortcut (`.SAP`) files on demand. A caller redirects the user's browser to this service's API; the service returns a binary `.SAP` file that SAP Logon picks up and opens at the correct transaction/record.
 
-Deployed as an AWS Lambda behind API Gateway HTTP API, with CloudWatch alarms (prod only).
+A **customer-screen mashup** embedded inside SAP Sales Cloud V2 Account screens.
+Aggregates data from SAP Sales Cloud V2 (C4C) and SAP ECC, presented RTL/Hebrew.
+Also hosts the **SAP Shortcut Service** (`.SAP` file generator) as a sibling package.
+
+Deployed as two AWS stacks (SAP Shortcut + Customer Screen) via CDK, behind CloudFront,
+with separate dev / staging / prod environments.
+
+Technical design: `docs/Customer_Screen_Technical_Design.docx` (§24 Milestones).
+
+---
+
+## Monorepo Structure
+
+```
+customer-screen/  (this repo root)
+├── packages/
+│   ├── bff/            # Node 20 BFF — Express + serverless-express (TypeScript)
+│   ├── web/            # Vue 3 SPA — Vite + TypeScript (RTL Hebrew)
+│   ├── shared-types/   # Shared DTOs consumed by bff + web
+│   └── sap-shortcut/   # SAP Shortcut (.SAP) file generator — existing service (CommonJS)
+├── infra/              # AWS CDK v2 (TypeScript) — both stacks
+├── .github/workflows/
+│   ├── pr.yml          # PR: lint + typecheck + test + build + cdk synth
+│   └── deploy.yml      # develop→dev, master→staging→prod (manual approval)
+└── docs/
+```
+
+---
 
 ## Tech Stack
-- **Runtime:** Node.js 20, CommonJS (`'use strict'` + `require()`) — no TypeScript in `src/`
-- **Infrastructure:** AWS CDK v2 (TypeScript) in `infra/`
-- **Testing:** Jest with coverage
-- **CI/CD:** GitHub Actions — push `develop` → dev, push `master` → prod (manual approval gate)
 
-## Project Layout
-```
-src/
-  handler.js          # Lambda entry point — validates input, builds file
-  validators.js       # tcode regex, p_* param key/value validation, title sanitization
-  shortcut-builder.js # Builds .SAP file content (INI format, Windows-1255 encoded for Hebrew)
-  config-loader.js    # Reads SAP defaults from env vars, caches result
-  local-server.js     # Local dev HTTP wrapper around the Lambda handler
-infra/
-  bin/app.ts          # CDK app entry — reads `stage` from --context
-  lib/sap-shortcut-stack.ts  # All AWS resources: Lambda, API GW, CloudWatch (prod only)
-.github/workflows/deploy.yml # CI/CD pipeline
-```
+| Layer | Technology |
+|-------|------------|
+| BFF runtime | Node 20, TypeScript, Express 4, @vendia/serverless-express |
+| BFF logging | Pino (structured JSON), pino-http |
+| BFF validation | Zod |
+| BFF HTTP client | Axios + keep-alive HTTPS agent |
+| BFF secrets | @aws-sdk/client-secrets-manager v3 (cached per cold start) |
+| BFF cache | lru-cache |
+| SPA | Vue 3 + Vite + TypeScript, RTL Hebrew (he-IL) |
+| Infrastructure | AWS CDK v2 (TypeScript) |
+| CI/CD | GitHub Actions → AWS via OIDC |
+| Testing | Jest + ts-jest + supertest (bff), Jest (sap-shortcut) |
+| Package manager | npm v10 workspaces |
 
-## Key Behaviours to Know
-- **Auth:** No authentication currently. Rate limiting (1 req/s via API GW throttling) is the only access control.
-- **SAP system:** Required `system` query param (e.g. `?system=PRD`). No hostname-based resolution currently.
-- **File encoding:** `.SAP` files are Windows-1255 (Hebrew support). Falls back to UTF-8 with BOM. See `src/shortcut-builder.js`.
-- **`p_*` params:** Query params prefixed with `p_` become SAP transaction parameters. Stripped of the `p_` prefix in the file.
-- **SAP user (v1):** Username comes from `user` query param or `SAP_DEFAULT_USER` env var.
+---
 
 ## Commands
+
 ```bash
-# Local dev
+# Install everything
 npm install
-npm start   # http://localhost:3000/api/sap-shortcut?tcode=VA02&system=PRD&p_VBAK-VBELN=12345
 
-# Tests
+# Run all tests
 npm test
-npm run test:watch
 
-# Lint
+# Run all linters
 npm run lint
 
+# Run all type-checks
+npm run typecheck
+
+# Local BFF dev (http://localhost:3001)
+npm run dev --workspace=packages/bff
+
+# Local SPA dev (http://localhost:3000, proxies /api → :3001)
+npm run dev --workspace=packages/web
+
+# Build all packages
+npm run build
+
+# SAP Shortcut local dev (http://localhost:3000)
+npm run start --workspace=packages/sap-shortcut
+```
+
+```bash
 # Infrastructure (from infra/)
 cd infra && npm install
 npx cdk synth --context stage=dev
-npx cdk deploy --context stage=dev
+npx cdk deploy --context stage=dev          # deploys BOTH stacks
+npx cdk deploy SapShortcutStack-dev --context stage=dev      # single stack
+npx cdk deploy CustomerScreenStack-dev --context stage=dev   # single stack
 npx cdk diff --context stage=dev
 ```
 
+---
+
 ## Environment Variables
-| Variable | Used In | Default | Notes |
-|----------|---------|---------|-------|
-| `PORT` | `local-server.js` | `3000` | Local dev only |
-| `SAP_CLIENT` | `config-loader.js` | `100` | Overridable per request via `sap-client` param |
-| `SAP_DEFAULT_LANG` | `config-loader.js` | `HE` | Overridable per request via `lang` param |
-| `SAP_DEFAULT_USER` | `config-loader.js` | `DEFAULT` | Overridable per request via `user` param |
-| `CDK_DEFAULT_ACCOUNT` | `infra/bin/app.ts` | — | Set by AWS CLI/OIDC |
-| `CDK_DEFAULT_REGION` | `infra/bin/app.ts` | `eu-west-1` | — |
 
-Copy `.env.example` to `.env` for local development.
+### packages/bff
 
-## Infrastructure Highlights
-- **Stages:** `dev`, `prod` — passed as CDK `--context stage=<value>`
-- **Rate limiting:** API Gateway stage throttling (50 burst, 1 req/s) — no WAF (incompatible with HTTP API v2)
-- **Alarms:** 5xx errors, Lambda duration p95, Lambda errors → SNS topic (prod only)
-- **X-Ray tracing:** prod only
-- **Log retention:** 1 month (prod), 1 week (dev)
-- **CORS:** `['*']` by default, overridable via `--context allowedOrigins=...` at deploy time
-- **GitHub Secret required:** `AWS_DEPLOY_ROLE_ARN` (OIDC role, no static credentials)
+| Variable | Default | Notes |
+|----------|---------|-------|
+| `PORT` | `3001` | Local BFF port |
+| `STAGE` | `local` | Set to `dev`/`staging`/`prod` in Lambda env |
+| `LOG_LEVEL` | `info` | `debug` in dev Lambda |
+| `SAP_C4C_USERNAME` | — | Local dev shortcut (skips Secrets Manager) |
+| `SAP_C4C_PASSWORD` | — | Local dev shortcut |
+| `SAP_C4C_API_KEY` | — | Local dev shortcut |
+| `SAP_ECC_USERNAME` | — | Local dev shortcut |
+| `SAP_ECC_PASSWORD` | — | Local dev shortcut |
+| `JWT_SIGNING_KEY` | — | Local dev shortcut |
 
-## Active TODOs (v2)
-- JWT/SSO auth — extract username + language from session token
-- Integration tests
+### packages/sap-shortcut
+
+| Variable | Default | Notes |
+|----------|---------|-------|
+| `PORT` | `3000` | Local dev only |
+| `SAP_CLIENT` | `100` | Overridable via `sap-client` query param |
+| `SAP_DEFAULT_LANG` | `HE` | Overridable via `lang` query param |
+| `SAP_DEFAULT_USER` | `DEFAULT` | Overridable via `user` query param |
+| `CDK_DEFAULT_ACCOUNT` | — | Set by AWS CLI/OIDC |
+| `CDK_DEFAULT_REGION` | `eu-west-1` | SAP Shortcut stack region |
+
+---
+
+## Secrets (AWS Secrets Manager)
+
+Populated manually after first CDK deploy. All are KMS-encrypted.
+
+| Secret name | Contents | Rotation |
+|-------------|----------|---------|
+| `customer-screen/sap-c4c/technical-user` | `{username, password}` | Manual, every 90 days |
+| `customer-screen/sap-c4c/api-key` | API key string | Manual |
+| `customer-screen/sap-ecc/credentials` | `{username, password}` | Manual |
+| `customer-screen/jwt-signing-key` | Auto-generated HMAC key | CDK auto-generates |
+
+```bash
+# Populate a secret after deploy:
+aws secretsmanager put-secret-value \
+  --secret-id customer-screen/sap-c4c/technical-user \
+  --secret-string '{"username":"CustScreen_Scope","password":"YOUR_PASSWORD"}'
+```
+
+---
+
+## SSM Parameters
+
+Populated manually. All under `/customer-screen/<stage>/`.
+
+| Parameter | Purpose |
+|-----------|---------|
+| `/customer-screen/<stage>/sap/c4c-base-url` | SAP Sales Cloud V2 OData base URL |
+| `/customer-screen/<stage>/sap/ecc-base-url` | SAP ECC base URL (TBD — O-2) |
+| `/customer-screen/<stage>/email/fixed-recipients` | JSON array of fixed SES recipients (O-3) |
+
+---
+
+## Infrastructure
+
+Two CDK stacks in one app (`infra/`):
+
+1. **SapShortcutStack-`<stage>`** — existing Lambda + HTTP API (eu-west-1 default)
+2. **CustomerScreenStack-`<stage>`** — BFF Lambda + CloudFront + S3 SPA + Secrets + SSM + IAM + CloudWatch alarms (il-central-1 default)
+
+CDK context keys:
+
+| Key | Example | Notes |
+|-----|---------|-------|
+| `stage` | `dev` / `staging` / `prod` | Required |
+| `allowedOrigins` | `["https://myapp.example.com"]` | CORS |
+| `alarmEmail` | `oncall@example.com` | SNS subscription (prod) |
+
+---
+
+## CI/CD
+
+| Trigger | Pipeline |
+|---------|---------|
+| PR → `develop` or `master` | `pr.yml`: lint → typecheck → test → build → cdk synth |
+| Push to `develop` | `deploy.yml`: test → deploy dev → smoke test |
+| Push to `master` | `deploy.yml`: test → deploy staging → smoke test → **manual approval** → deploy prod → smoke test |
+
+GitHub Secrets required: `AWS_DEPLOY_ROLE_ARN` (OIDC, no static keys)
+GitHub Environments required: `dev`, `staging`, `prod` (set required reviewer on `prod`)
+
+---
+
+## Milestones
+
+| Milestone | Outcome | Status |
+|-----------|---------|--------|
+| M0 | Repo + CDK + CI/CD scaffold; dev env up | ✅ Done |
+| M1 | Read endpoints + Account header + Contacts panel | Pending |
+| M2 | All read panels (Recent Interactions, Quotes, Visits, Leads, Financial, Industries) | Pending |
+| M3 | Write flows (phone, reminder, quote follow-up, bulk) | Pending |
+| M4 | Email distribution + CTI hook + observability/alarms | Pending |
+| M5 | UAT, performance tuning, security review | Pending |
+| M6 | Prod cutover | Pending |
+
+---
+
+## Open Questions (from Technical Design §23)
+
+| ID | Topic | Owner |
+|----|-------|-------|
+| O-1 | SAP-issued signed mashup token availability | SAP team |
+| O-2 | ECC API endpoints (blank in scope) | ECC team |
+| O-3 | Fixed email recipient list | Business (Michal) |
+| O-4 | SES production access (sandbox exit) | Cloud ops |
+| O-5 | Idempotency DynamoDB dedupe path | Business + QA |

@@ -1,26 +1,28 @@
-name: Deploy SAP Shortcut Service
+name: Deploy — Customer Screen + SAP Shortcut
 
 on:
   push:
     branches: [master, develop]
-  pull_request:
-    branches: [master]
+  release:
+    types: [published]
 
 env:
-  AWS_REGION: eu-north-1
   NODE_VERSION: "20"
+  # Both stacks share the same region set; override per-stack in CDK if needed.
+  AWS_REGION: eu-west-1
 
 permissions:
-  id-token: write # OIDC for AWS
+  id-token: write  # OIDC → AWS
   contents: read
 
+# ─────────────────────────────────────────────────────────────────────────────
+# SHARED JOB: Build & Test
+# ─────────────────────────────────────────────────────────────────────────────
 jobs:
-  # ============================================================
-  # Build & Test
-  # ============================================================
   test:
     name: Build & Test
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -32,27 +34,37 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run linter
-        run: npm run lint --if-present
+      - name: Lint
+        run: npm run lint --workspaces --if-present
 
-      - name: Run tests
-        run: npm test
+      - name: Type-check
+        run: npm run typecheck --workspaces --if-present
+
+      - name: Unit tests
+        run: npm run test --workspaces --if-present
+
+      - name: Build packages
+        run: npm run build --workspaces --if-present
 
       - name: Upload coverage
         uses: actions/upload-artifact@v4
         with:
           name: coverage
-          path: coverage/
+          path: packages/*/coverage/
 
-  # ============================================================
-  # Deploy to DEV (on push to develop)
-  # ============================================================
+  # ─────────────────────────────────────────────────────────────────────────
+  # DEV — push to develop
+  # ─────────────────────────────────────────────────────────────────────────
   deploy-dev:
-    name: Deploy to DEV
+    name: Deploy → DEV
     needs: test
     if: github.ref == 'refs/heads/develop' && github.event_name == 'push'
     runs-on: ubuntu-latest
     environment: dev
+    concurrency:
+      group: deploy-dev
+      cancel-in-progress: false
+
     steps:
       - uses: actions/checkout@v4
 
@@ -61,11 +73,13 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
 
-      - name: Install service dependencies
-        run: npm ci --production
+      - name: Install dependencies
+        run: |
+          npm ci
+          cd infra && npm ci
 
-      - name: Install CDK dependencies
-        run: cd infra && npm ci
+      - name: Build packages
+        run: npm run build --workspaces --if-present
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -73,20 +87,101 @@ jobs:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
-      - name: CDK Deploy
-        run: cd infra && npx cdk deploy --context stage=dev --require-approval never
+      - name: CDK Deploy — SAP Shortcut (dev)
+        run: cd infra && npx cdk deploy SapShortcutStack-dev --context stage=dev --require-approval never
 
-  # ============================================================
-  # Deploy to PROD (on push to master)
-  # ============================================================
-  deploy-prod:
-    name: Deploy to PROD
+      - name: CDK Deploy — Customer Screen (dev)
+        run: cd infra && npx cdk deploy CustomerScreenStack-dev --context stage=dev --require-approval never
+
+      - name: Deploy SPA to S3 (dev)
+        run: |
+          BUCKET=$(cd infra && npx cdk output CustomerScreenStack-dev SpaBucketName --context stage=dev 2>/dev/null | tail -1)
+          CDN_ID=$(aws cloudfront list-distributions --query "DistributionList.Items[?Comment=='Customer Screen (dev)'].Id" --output text)
+          aws s3 sync packages/web/dist "s3://${BUCKET}" --delete --cache-control "public, max-age=31536000, immutable"
+          aws s3 cp packages/web/dist/index.html "s3://${BUCKET}/index.html" --cache-control "no-cache, no-store, must-revalidate"
+          if [ -n "$CDN_ID" ]; then
+            aws cloudfront create-invalidation --distribution-id "$CDN_ID" --paths "/*"
+          fi
+
+      - name: Smoke test (dev)
+        run: |
+          HEALTH_URL=$(cd infra && npx cdk output CustomerScreenStack-dev HealthEndpoint --context stage=dev 2>/dev/null | tail -1)
+          echo "Testing $HEALTH_URL"
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$HEALTH_URL")
+          [ "$STATUS" = "200" ] || (echo "Health check failed: HTTP $STATUS" && exit 1)
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # STAGING — push to master
+  # ─────────────────────────────────────────────────────────────────────────
+  deploy-staging:
+    name: Deploy → STAGING
     needs: test
+    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: staging
+    concurrency:
+      group: deploy-staging
+      cancel-in-progress: false
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          cd infra && npm ci
+
+      - name: Build packages
+        run: npm run build --workspaces --if-present
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: CDK Deploy — SAP Shortcut (staging)
+        run: cd infra && npx cdk deploy SapShortcutStack-staging --context stage=staging --require-approval never
+
+      - name: CDK Deploy — Customer Screen (staging)
+        run: cd infra && npx cdk deploy CustomerScreenStack-staging --context stage=staging --require-approval never
+
+      - name: Deploy SPA to S3 (staging)
+        run: |
+          BUCKET=$(cd infra && npx cdk output CustomerScreenStack-staging SpaBucketName --context stage=staging 2>/dev/null | tail -1)
+          CDN_ID=$(aws cloudfront list-distributions --query "DistributionList.Items[?Comment=='Customer Screen (staging)'].Id" --output text)
+          aws s3 sync packages/web/dist "s3://${BUCKET}" --delete --cache-control "public, max-age=31536000, immutable"
+          aws s3 cp packages/web/dist/index.html "s3://${BUCKET}/index.html" --cache-control "no-cache, no-store, must-revalidate"
+          if [ -n "$CDN_ID" ]; then
+            aws cloudfront create-invalidation --distribution-id "$CDN_ID" --paths "/*"
+          fi
+
+      - name: Smoke test (staging)
+        run: |
+          HEALTH_URL=$(cd infra && npx cdk output CustomerScreenStack-staging HealthEndpoint --context stage=staging 2>/dev/null | tail -1)
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$HEALTH_URL")
+          [ "$STATUS" = "200" ] || (echo "Health check failed: HTTP $STATUS" && exit 1)
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # PROD — after staging passes (manual approval gate on the environment)
+  # ─────────────────────────────────────────────────────────────────────────
+  deploy-prod:
+    name: Deploy → PROD
+    needs: deploy-staging
     if: github.ref == 'refs/heads/master' && github.event_name == 'push'
     runs-on: ubuntu-latest
     environment:
       name: prod
-      # Requires manual approval in GitHub environment settings
+      # Configure a required reviewer in GitHub → Settings → Environments → prod
+    concurrency:
+      group: deploy-prod
+      cancel-in-progress: false
+
     steps:
       - uses: actions/checkout@v4
 
@@ -95,11 +190,13 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
 
-      - name: Install service dependencies
-        run: npm ci --production
+      - name: Install dependencies
+        run: |
+          npm ci
+          cd infra && npm ci
 
-      - name: Install CDK dependencies
-        run: cd infra && npm ci
+      - name: Build packages
+        run: npm run build --workspaces --if-present
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -107,5 +204,24 @@ jobs:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
-      - name: CDK Deploy
-        run: cd infra && npx cdk deploy --context stage=prod --require-approval never
+      - name: CDK Deploy — SAP Shortcut (prod)
+        run: cd infra && npx cdk deploy SapShortcutStack-prod --context stage=prod --require-approval never
+
+      - name: CDK Deploy — Customer Screen (prod)
+        run: cd infra && npx cdk deploy CustomerScreenStack-prod --context stage=prod --require-approval never
+
+      - name: Deploy SPA to S3 (prod)
+        run: |
+          BUCKET=$(cd infra && npx cdk output CustomerScreenStack-prod SpaBucketName --context stage=prod 2>/dev/null | tail -1)
+          CDN_ID=$(aws cloudfront list-distributions --query "DistributionList.Items[?Comment=='Customer Screen (prod)'].Id" --output text)
+          aws s3 sync packages/web/dist "s3://${BUCKET}" --delete --cache-control "public, max-age=31536000, immutable"
+          aws s3 cp packages/web/dist/index.html "s3://${BUCKET}/index.html" --cache-control "no-cache, no-store, must-revalidate"
+          if [ -n "$CDN_ID" ]; then
+            aws cloudfront create-invalidation --distribution-id "$CDN_ID" --paths "/*"
+          fi
+
+      - name: Smoke test (prod)
+        run: |
+          HEALTH_URL=$(cd infra && npx cdk output CustomerScreenStack-prod HealthEndpoint --context stage=prod 2>/dev/null | tail -1)
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$HEALTH_URL")
+          [ "$STATUS" = "200" ] || (echo "Health check failed: HTTP $STATUS" && exit 1)
