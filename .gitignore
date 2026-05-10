@@ -20,14 +20,9 @@ function.zip
 .env.local
 .env.*.local
 
-# ── pnpm ──────────────────────────────────────────────────────────────────────
-.pnpm-store/
-.pnpm-debug.log
-
-# ── Pre-monorepo artefacts at root (delete with scripts/setup-rename.ps1) ─────
+# ── Pre-monorepo artefacts at root ────────────────────────────────────────────
 /src/
 /test/
-/package-lock.json
 /_tmp_6_*
 
 # ── OS / editor ───────────────────────────────────────────────────────────────

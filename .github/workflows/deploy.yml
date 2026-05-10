@@ -3,26 +3,48 @@ name: Deploy — Customer Screen + SAP Shortcut
 on:
   push:
     branches: [master, develop]
-  release:
-    types: [published]
 
 env:
   NODE_VERSION: "20"
-  # Both stacks share the same region set; override per-stack in CDK if needed.
   AWS_REGION: eu-west-1
 
 permissions:
   id-token: write  # OIDC → AWS
   contents: read
 
-# ─────────────────────────────────────────────────────────────────────────────
-# SHARED JOB: Build & Test
-# ─────────────────────────────────────────────────────────────────────────────
 jobs:
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Detect which services changed
+  # ─────────────────────────────────────────────────────────────────────────────
+  changes:
+    name: Detect changed services
+    runs-on: ubuntu-latest
+    outputs:
+      sap_shortcut: ${{ steps.filter.outputs.sap_shortcut }}
+      customer_screen: ${{ steps.filter.outputs.customer_screen }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            sap_shortcut:
+              - 'packages/sap-shortcut/**'
+              - 'infra/lib/sap-shortcut-stack.ts'
+              - 'infra/bin/app.ts'
+            customer_screen:
+              - 'packages/bff/**'
+              - 'packages/web/**'
+              - 'packages/shared-types/**'
+              - 'infra/lib/customer-screen-stack.ts'
+              - 'infra/bin/app.ts'
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Build & Test — always runs, gates all deploys
+  # ─────────────────────────────────────────────────────────────────────────────
   test:
     name: Build & Test
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
 
@@ -52,17 +74,53 @@ jobs:
           name: coverage
           path: packages/*/coverage/
 
-  # ─────────────────────────────────────────────────────────────────────────
+  # ─────────────────────────────────────────────────────────────────────────────
   # DEV — push to develop
-  # ─────────────────────────────────────────────────────────────────────────
-  deploy-dev:
-    name: Deploy → DEV
-    needs: test
-    if: github.ref == 'refs/heads/develop' && github.event_name == 'push'
+  # ─────────────────────────────────────────────────────────────────────────────
+  deploy-sap-shortcut-dev:
+    name: Deploy SAP Shortcut → DEV
+    needs: [test, changes]
+    if: |
+      needs.changes.outputs.sap_shortcut == 'true' &&
+      github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     environment: dev
     concurrency:
-      group: deploy-dev
+      group: deploy-sap-shortcut-dev
+      cancel-in-progress: false
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          cd infra && npm ci
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: CDK Deploy — SAP Shortcut (dev)
+        run: cd infra && npx cdk deploy SapShortcutStack-dev --context stage=dev --require-approval never
+
+  deploy-customer-screen-dev:
+    name: Deploy Customer Screen → DEV
+    needs: [test, changes]
+    if: |
+      needs.changes.outputs.customer_screen == 'true' &&
+      github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    environment: dev
+    concurrency:
+      group: deploy-customer-screen-dev
       cancel-in-progress: false
 
     steps:
@@ -86,9 +144,6 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
-
-      - name: CDK Deploy — SAP Shortcut (dev)
-        run: cd infra && npx cdk deploy SapShortcutStack-dev --context stage=dev --require-approval never
 
       - name: CDK Deploy — Customer Screen (dev)
         run: cd infra && npx cdk deploy CustomerScreenStack-dev --context stage=dev --require-approval never
@@ -110,17 +165,53 @@ jobs:
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$HEALTH_URL")
           [ "$STATUS" = "200" ] || (echo "Health check failed: HTTP $STATUS" && exit 1)
 
-  # ─────────────────────────────────────────────────────────────────────────
+  # ─────────────────────────────────────────────────────────────────────────────
   # STAGING — push to master
-  # ─────────────────────────────────────────────────────────────────────────
-  deploy-staging:
-    name: Deploy → STAGING
-    needs: test
-    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+  # ─────────────────────────────────────────────────────────────────────────────
+  deploy-sap-shortcut-staging:
+    name: Deploy SAP Shortcut → STAGING
+    needs: [test, changes]
+    if: |
+      needs.changes.outputs.sap_shortcut == 'true' &&
+      github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     environment: staging
     concurrency:
-      group: deploy-staging
+      group: deploy-sap-shortcut-staging
+      cancel-in-progress: false
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          cd infra && npm ci
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: CDK Deploy — SAP Shortcut (staging)
+        run: cd infra && npx cdk deploy SapShortcutStack-staging --context stage=staging --require-approval never
+
+  deploy-customer-screen-staging:
+    name: Deploy Customer Screen → STAGING
+    needs: [test, changes]
+    if: |
+      needs.changes.outputs.customer_screen == 'true' &&
+      github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    environment: staging
+    concurrency:
+      group: deploy-customer-screen-staging
       cancel-in-progress: false
 
     steps:
@@ -144,9 +235,6 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
-
-      - name: CDK Deploy — SAP Shortcut (staging)
-        run: cd infra && npx cdk deploy SapShortcutStack-staging --context stage=staging --require-approval never
 
       - name: CDK Deploy — Customer Screen (staging)
         run: cd infra && npx cdk deploy CustomerScreenStack-staging --context stage=staging --require-approval never
@@ -167,19 +255,53 @@ jobs:
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$HEALTH_URL")
           [ "$STATUS" = "200" ] || (echo "Health check failed: HTTP $STATUS" && exit 1)
 
-  # ─────────────────────────────────────────────────────────────────────────
-  # PROD — after staging passes (manual approval gate on the environment)
-  # ─────────────────────────────────────────────────────────────────────────
-  deploy-prod:
-    name: Deploy → PROD
-    needs: deploy-staging
-    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+  # ─────────────────────────────────────────────────────────────────────────────
+  # PROD — manual approval gate per service
+  # ─────────────────────────────────────────────────────────────────────────────
+  deploy-sap-shortcut-prod:
+    name: Deploy SAP Shortcut → PROD
+    needs: deploy-sap-shortcut-staging
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     environment:
       name: prod
       # Configure a required reviewer in GitHub → Settings → Environments → prod
     concurrency:
-      group: deploy-prod
+      group: deploy-sap-shortcut-prod
+      cancel-in-progress: false
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          cd infra && npm ci
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: CDK Deploy — SAP Shortcut (prod)
+        run: cd infra && npx cdk deploy SapShortcutStack-prod --context stage=prod --require-approval never
+
+  deploy-customer-screen-prod:
+    name: Deploy Customer Screen → PROD
+    needs: deploy-customer-screen-staging
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    environment:
+      name: prod
+      # Configure a required reviewer in GitHub → Settings → Environments → prod
+    concurrency:
+      group: deploy-customer-screen-prod
       cancel-in-progress: false
 
     steps:
@@ -203,9 +325,6 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
-
-      - name: CDK Deploy — SAP Shortcut (prod)
-        run: cd infra && npx cdk deploy SapShortcutStack-prod --context stage=prod --require-approval never
 
       - name: CDK Deploy — Customer Screen (prod)
         run: cd infra && npx cdk deploy CustomerScreenStack-prod --context stage=prod --require-approval never
