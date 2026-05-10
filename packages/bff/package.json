@@ -26,6 +26,7 @@
   },
   "devDependencies": {
     "@types/aws-lambda": "^8.10.147",
+    "@types/jest": "^29.5.0",
     "@types/express": "^5.0.1",
     "@types/node": "^20.17.0",
     "@types/supertest": "^6.0.2",
@@ -41,7 +42,12 @@
     "testEnvironment": "node",
     "testMatch": ["**/test/**/*.test.ts"],
     "collectCoverageFrom": ["src/**/*.ts"],
-    "coverageDirectory": "coverage"
+    "coverageDirectory": "coverage",
+    "globals": {
+      "ts-jest": {
+        "tsconfig": "tsconfig.test.json"
+      }
+    }
   },
   "engines": {
     "node": ">=20.0.0"
