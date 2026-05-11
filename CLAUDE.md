@@ -114,7 +114,7 @@ npx cdk diff --context stage=dev
 | `SAP_DEFAULT_LANG` | `HE` | Overridable via `lang` query param |
 | `SAP_DEFAULT_USER` | `DEFAULT` | Overridable via `user` query param |
 | `CDK_DEFAULT_ACCOUNT` | — | Set by AWS CLI/OIDC |
-| `CDK_DEFAULT_REGION` | `eu-west-1` | SAP Shortcut stack region |
+| `CDK_DEFAULT_REGION` | `eu-north-1` | Both stacks default to this region |
 
 ---
 
@@ -154,8 +154,8 @@ Populated manually. All under `/customer-screen/<stage>/`.
 
 Two CDK stacks in one app (`infra/`):
 
-1. **SapShortcutStack-`<stage>`** — existing Lambda + HTTP API (eu-west-1 default)
-2. **CustomerScreenStack-`<stage>`** — BFF Lambda + CloudFront + S3 SPA + Secrets + SSM + IAM + CloudWatch alarms (il-central-1 default)
+1. **SapShortcutStack-`<stage>`** — existing Lambda + HTTP API (eu-north-1)
+2. **CustomerScreenStack-`<stage>`** — BFF Lambda + CloudFront + S3 SPA + Secrets + SSM + IAM + CloudWatch alarms (eu-north-1)
 
 CDK context keys:
 

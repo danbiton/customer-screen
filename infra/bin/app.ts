@@ -13,8 +13,8 @@ const alarmEmail: string | undefined = app.node.tryGetContext('alarmEmail') as s
 
 const env = {
   account: process.env.CDK_DEFAULT_ACCOUNT,
-  // SAP Shortcut uses eu-north-1; Customer Screen uses il-central-1 per the tech design.
-  // Override with CDK_DEFAULT_REGION or the stackEnv context key if needed.
+  // Both stacks deploy to eu-north-1.
+  // Override with CDK_DEFAULT_REGION if needed.
   region: process.env.CDK_DEFAULT_REGION,
 };
 
@@ -22,7 +22,7 @@ const env = {
 new SapShortcutStack(app, `SapShortcutStack-${stage}`, {
   stage,
   allowedOrigins,
-  env: { ...env, region: env.region || 'eu-west-1' },
+  env: { ...env, region: env.region || 'eu-north-1' },
 });
 
 // ── Stack 2: Customer Screen (M0 scaffold → M6 full feature) ──────────────────
@@ -35,7 +35,7 @@ new CustomerScreenStack(app, `CustomerScreenStack-${stage}`, {
     ...allowedOrigins.filter((o) => o !== '*'),
   ],
   alarmEmail,
-  env: { ...env, region: env.region || 'il-central-1' },
+  env: { ...env, region: env.region || 'eu-north-1' },
   description: `Customer Screen — BFF Lambda + CloudFront SPA (${stage})`,
   tags: {
     Project: 'customer-screen',
