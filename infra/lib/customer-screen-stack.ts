@@ -259,11 +259,10 @@ export class CustomerScreenStack extends cdk.Stack {
                   cloudfront.HeadersReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN,
                 override: true,
               },
-              frameOptions: {
-                // Allows embedding as a mashup inside SAP Sales Cloud V2
-                frameOption: cloudfront.HeadersFrameOption.ALLOW_FROM,
-                override: true,
-              },
+              // X-Frame-Options omitted intentionally — SAP mashup embedding
+              // requires ALLOW_FROM which is deprecated and unsupported by CDK.
+              // Embedding is controlled via Content-Security-Policy frame-ancestors
+              // (to be added once the SAP Sales Cloud V2 domain is confirmed, O-1).
             },
           },
         ),
