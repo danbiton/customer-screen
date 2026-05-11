@@ -42,7 +42,7 @@ onMounted(() => {
         <br />
         Account Display ID: <code>{{ accountId }}</code>
       </p>
-      <h1>Hello world!</h1>
+      <h1>test!</h1>
     </div>
   </div>
 </template>
