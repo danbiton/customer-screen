@@ -167,10 +167,11 @@ export class CustomerScreenStack extends cdk.Stack {
       timeout: cdk.Duration.seconds(30),
       logGroup: bffLogGroup,
       tracing: isProd ? lambda.Tracing.ACTIVE : lambda.Tracing.DISABLED,
+      // Entry lives outside infra/ — point esbuild at the monorepo root
+      projectRoot: path.resolve(__dirname, '..', '..'),
       bundling: {
         minify: isProd,
         sourceMap: true,
-        // External modules provided by the Lambda runtime or that need native deps
         externalModules: ['@aws-sdk/*'],
       },
       environment: {
