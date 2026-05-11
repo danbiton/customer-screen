@@ -28,11 +28,11 @@ new SapShortcutStack(app, `SapShortcutStack-${stage}`, {
 // ── Stack 2: Customer Screen (M0 scaffold → M6 full feature) ──────────────────
 new CustomerScreenStack(app, `CustomerScreenStack-${stage}`, {
   stage,
+  // SAP Sales Cloud V2 exact origin unknown until O-1 is resolved.
+  // Replace '*' with the real origin (e.g. 'https://myco.crm.cloud.sap') once known.
   allowedOrigins: [
-    // Allow the SPA to be framed from SAP CRM and from itself (local dev)
-    'https://*.crm.cloud.sap',
     ...(stage !== 'prod' ? ['http://localhost:3000'] : []),
-    ...allowedOrigins.filter((o) => o !== '*'),
+    ...allowedOrigins,
   ],
   alarmEmail,
   env: { ...env, region: env.region || 'eu-north-1' },
