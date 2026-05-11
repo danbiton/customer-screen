@@ -150,7 +150,7 @@ jobs:
 
       - name: Deploy SPA to S3 (dev)
         run: |
-          BUCKET=$(cd infra && npx cdk output CustomerScreenStack-dev SpaBucketName --context stage=dev 2>/dev/null | tail -1)
+          BUCKET=$(aws cloudformation describe-stacks --stack-name CustomerScreenStack-dev --query "Stacks[0].Outputs[?OutputKey=='SpaBucketName'].OutputValue" --output text)
           CDN_ID=$(aws cloudfront list-distributions --query "DistributionList.Items[?Comment=='Customer Screen (dev)'].Id" --output text)
           aws s3 sync packages/web/dist "s3://${BUCKET}" --delete --cache-control "public, max-age=31536000, immutable"
           aws s3 cp packages/web/dist/index.html "s3://${BUCKET}/index.html" --cache-control "no-cache, no-store, must-revalidate"
@@ -160,7 +160,7 @@ jobs:
 
       - name: Smoke test (dev)
         run: |
-          HEALTH_URL=$(cd infra && npx cdk output CustomerScreenStack-dev HealthEndpoint --context stage=dev 2>/dev/null | tail -1)
+          HEALTH_URL=$(aws cloudformation describe-stacks --stack-name CustomerScreenStack-dev --query "Stacks[0].Outputs[?OutputKey=='HealthEndpoint'].OutputValue" --output text)
           echo "Testing $HEALTH_URL"
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$HEALTH_URL")
           [ "$STATUS" = "200" ] || (echo "Health check failed: HTTP $STATUS" && exit 1)
@@ -241,7 +241,7 @@ jobs:
 
       - name: Deploy SPA to S3 (staging)
         run: |
-          BUCKET=$(cd infra && npx cdk output CustomerScreenStack-staging SpaBucketName --context stage=staging 2>/dev/null | tail -1)
+          BUCKET=$(aws cloudformation describe-stacks --stack-name CustomerScreenStack-staging --query "Stacks[0].Outputs[?OutputKey=='SpaBucketName'].OutputValue" --output text)
           CDN_ID=$(aws cloudfront list-distributions --query "DistributionList.Items[?Comment=='Customer Screen (staging)'].Id" --output text)
           aws s3 sync packages/web/dist "s3://${BUCKET}" --delete --cache-control "public, max-age=31536000, immutable"
           aws s3 cp packages/web/dist/index.html "s3://${BUCKET}/index.html" --cache-control "no-cache, no-store, must-revalidate"
@@ -251,7 +251,7 @@ jobs:
 
       - name: Smoke test (staging)
         run: |
-          HEALTH_URL=$(cd infra && npx cdk output CustomerScreenStack-staging HealthEndpoint --context stage=staging 2>/dev/null | tail -1)
+          HEALTH_URL=$(aws cloudformation describe-stacks --stack-name CustomerScreenStack-staging --query "Stacks[0].Outputs[?OutputKey=='HealthEndpoint'].OutputValue" --output text)
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$HEALTH_URL")
           [ "$STATUS" = "200" ] || (echo "Health check failed: HTTP $STATUS" && exit 1)
 
@@ -331,7 +331,7 @@ jobs:
 
       - name: Deploy SPA to S3 (prod)
         run: |
-          BUCKET=$(cd infra && npx cdk output CustomerScreenStack-prod SpaBucketName --context stage=prod 2>/dev/null | tail -1)
+          BUCKET=$(aws cloudformation describe-stacks --stack-name CustomerScreenStack-prod --query "Stacks[0].Outputs[?OutputKey=='SpaBucketName'].OutputValue" --output text)
           CDN_ID=$(aws cloudfront list-distributions --query "DistributionList.Items[?Comment=='Customer Screen (prod)'].Id" --output text)
           aws s3 sync packages/web/dist "s3://${BUCKET}" --delete --cache-control "public, max-age=31536000, immutable"
           aws s3 cp packages/web/dist/index.html "s3://${BUCKET}/index.html" --cache-control "no-cache, no-store, must-revalidate"
@@ -341,6 +341,6 @@ jobs:
 
       - name: Smoke test (prod)
         run: |
-          HEALTH_URL=$(cd infra && npx cdk output CustomerScreenStack-prod HealthEndpoint --context stage=prod 2>/dev/null | tail -1)
+          HEALTH_URL=$(aws cloudformation describe-stacks --stack-name CustomerScreenStack-prod --query "Stacks[0].Outputs[?OutputKey=='HealthEndpoint'].OutputValue" --output text)
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$HEALTH_URL")
           [ "$STATUS" = "200" ] || (echo "Health check failed: HTTP $STATUS" && exit 1)
