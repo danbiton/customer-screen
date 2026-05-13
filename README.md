@@ -1,130 +1,81 @@
-# SAP Shortcut Service
+# Customer Screen
 
-Node.js service that generates SAP Shortcut (.SAP) files for seamless navigation into SAP transactions.
-Deployed as an AWS Lambda behind API Gateway HTTP API.
+A mashup embedded inside SAP Sales Cloud V2 (C4C) Account screens.
+Aggregates data from SAP C4C and SAP ECC and presents it in a single RTL/Hebrew UI.
 
-## How It Works
+Also hosts the **SAP Shortcut Service** — a standalone Lambda that generates `.SAP` files for deep-linking into SAP transactions.
 
-1. Caller sends user to: `/api/sap-shortcut?tcode=VA02&system=PRD&p_VBAK-VBELN=12345`
-2. Service validates the request (input params) and generates a `.SAP` file
-3. Browser downloads the file, which auto-opens SAP Logon at the correct transaction and record
+## Packages
 
-## API
+| Package | Description |
+|---------|-------------|
+| [`packages/bff`](packages/bff) | Node 20 BFF — Express + Lambda (TypeScript) |
+| [`packages/web`](packages/web) | Vue 3 SPA — Vite + Vuetify, RTL Hebrew |
+| [`packages/shared-types`](packages/shared-types) | Shared DTOs used by both bff and web |
+| [`packages/sap-shortcut`](packages/sap-shortcut) | SAP Shortcut `.SAP` file generator — see its own README |
 
-```
-GET /api/sap-shortcut?tcode={TCODE}&system={SYSTEM}&title={TITLE}&p_{KEY}={VALUE}...
-```
+Infrastructure lives in [`infra/`](infra) (AWS CDK v2, two stacks).
 
-| Parameter | Required | Description |
-|-----------|----------|-------------|
-| `tcode` | Yes | SAP transaction code (e.g., `VA02`, `IW52`, `RECN`) |
-| `system` | Yes | SAP system name (e.g., `PRD`, `ERD`) |
-| `title` | No | Window title in SAP (default: "SAP Transaction") |
-| `p_*` | No | Transaction parameters — prefix with `p_` (e.g., `p_VBAK-VBELN=12345`) |
-| `user` | No | SAP username (default from env) |
-| `lang` | No | Language code (default: `HE`) |
-| `sap-client` | No | SAP client number (default from env: `100`) |
+## Prerequisites
 
-### Example Requests
-
-```
-# Order (VA02)
-/api/sap-shortcut?tcode=VA02&system=PRD&title=Order&p_VBAK-VBELN=12345
-
-# Notification (IW52)
-/api/sap-shortcut?tcode=IW52&system=PRD&p_RIWO00-QMNUM=99999
-
-# Contract (RECN)
-/api/sap-shortcut?tcode=RECN&system=PRD&p_RECN_CONTRACT_X-BUKRS=0300&p_RECN_CONTRACT_X-RECNNR=123
-```
-
-## Project Structure
-
-```
-sap-shortcut-service/
-├── src/
-│   ├── handler.js           # Lambda handler — validation, file build
-│   ├── validators.js         # Input validation (tcode, system, params, title)
-│   ├── shortcut-builder.js   # .SAP file content builder (Windows-1255 encoded)
-│   ├── config-loader.js      # SAP defaults from env vars
-│   └── local-server.js       # Local dev server wrapper
-├── test/                     # Jest unit tests
-├── infra/                    # AWS CDK infrastructure
-│   ├── bin/app.ts
-│   └── lib/sap-shortcut-stack.ts
-├── .github/workflows/
-│   └── deploy.yml            # CI/CD pipeline
-└── package.json
-```
-
-## Local Development
-
-```bash
-npm install
-cp .env.example .env   # set SAP_CLIENT, SAP_DEFAULT_LANG, SAP_DEFAULT_USER
-npm start
-# Visit: http://localhost:3000/api/sap-shortcut?tcode=VA02&system=PRD&p_VBAK-VBELN=12345
-```
-
-## Testing
-
-```bash
-npm test            # Run all tests with coverage
-npm run test:watch  # Watch mode
-```
-
-## Deployment
-
-### Prerequisites
-
-- AWS CLI configured with appropriate credentials
 - Node.js 20+
-- CDK bootstrapped in the target account/region: `npx cdk bootstrap aws://ACCOUNT_ID/REGION`
+- npm 10+
+- AWS CLI (for infra / deploy)
 
-### Deploy manually
+## Getting Started
 
 ```bash
-cd infra
 npm install
-npx cdk deploy --context stage=dev    # or prod
+
+# BFF (http://localhost:3001)
+npm run dev --workspace=packages/bff
+
+# SPA (http://localhost:3000, proxies /api → :3001)
+npm run dev --workspace=packages/web
 ```
 
-### CI/CD Pipeline
+Copy and fill in local credentials:
+
+```bash
+cp packages/bff/.env.example packages/bff/.env
+```
+
+## Common Commands
+
+```bash
+npm test          # all tests
+npm run lint      # all linters
+npm run typecheck # all type-checks
+npm run build     # all packages
+```
+
+## Infrastructure
+
+```bash
+cd infra && npm install
+npx cdk deploy --context stage=dev   # deploy both stacks to dev
+npx cdk diff --context stage=dev
+```
+
+Stages: `dev`, `staging`, `prod`.
+
+## CI/CD
 
 | Trigger | Action |
 |---------|--------|
-| Push to `develop` | Deploy to **dev** |
-| Push to `master` | Deploy to **prod** (requires manual approval in GitHub) |
+| PR → `develop` / `master` | lint → typecheck → test → build → cdk synth |
+| Push to `develop` | deploy → dev |
+| Push to `master` | deploy → staging → **manual approval** → deploy → prod |
 
-### Required GitHub Setup
+Requires `AWS_DEPLOY_ROLE_ARN` GitHub secret (OIDC — no static keys).
 
-**Secret** (Settings → Secrets → Actions):
-| Secret | Description |
-|--------|-------------|
-| `AWS_DEPLOY_ROLE_ARN` | IAM role ARN for OIDC-based deployment |
-
-**Environments** (Settings → Environments):
-- `dev` — no protection rules
-- `prod` — add yourself as a required reviewer for the approval gate
-
-## AWS Architecture
+## Architecture
 
 ```
-Caller → API Gateway HTTP API → Lambda (Node 20)
+Browser (SAP mashup iframe)
+    │
+    ▼
+CloudFront
+    ├── /          → S3 (Vue 3 SPA)
+    └── /api/*     → Lambda (BFF) → SAP C4C / SAP ECC
 ```
-
-- **Rate limiting:** API Gateway stage throttling (50 burst / 1 req/s)
-- **Monitoring (prod only):** CloudWatch alarms for 5xx errors, latency p95, Lambda errors → SNS topic
-- **Tracing (prod only):** AWS X-Ray
-- **Logs:** 1 month retention (prod), 1 week (dev)
-
-## Security
-
-- Input validation: tcode regex, system regex, param key regex, forbidden characters in values
-- Rate limiting via API Gateway throttling
-- No PII in URLs — only business object IDs
-
-## TODO (v2)
-
-- [ ] JWT/SSO authentication — extract user and language from session token
-- [ ] Integration tests
