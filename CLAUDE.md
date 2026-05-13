@@ -43,7 +43,7 @@ customer-screen/  (this repo root)
 | BFF cache | lru-cache |
 | SPA | Vue 3 + Vite + JavaScript, RTL Hebrew (he-IL) |
 | SPA UI | Vuetify 3 |
-| SPA state | Pinia + Feathers-Pinia |
+| SPA state | Pinia |
 | SPA routing | Vue Router |
 | Infrastructure | AWS CDK v2 (TypeScript) |
 | CI/CD | GitHub Actions → AWS via OIDC |
