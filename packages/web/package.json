@@ -11,13 +11,16 @@
     "lint": "eslint --no-error-on-unmatched-pattern src/"
   },
   "dependencies": {
-    "vue": "^3.5.13"
+    "@mdi/font": "^7.4.47",
+    "vue": "^3.5.13",
+    "vuetify": "^3.12.6"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.2.1",
     "@vue/tsconfig": "^0.7.0",
     "typescript": "^5.6.3",
     "vite": "^6.3.5",
+    "vite-plugin-vuetify": "^2.1.3",
     "vue-tsc": "^2.2.10"
   },
   "engines": {
