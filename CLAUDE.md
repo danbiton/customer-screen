@@ -41,7 +41,10 @@ customer-screen/  (this repo root)
 | BFF HTTP client | Axios + keep-alive HTTPS agent |
 | BFF secrets | @aws-sdk/client-secrets-manager v3 (cached per cold start) |
 | BFF cache | lru-cache |
-| SPA | Vue 3 + Vite + TypeScript, RTL Hebrew (he-IL) |
+| SPA | Vue 3 + Vite + JavaScript, RTL Hebrew (he-IL) |
+| SPA UI | Vuetify 3 |
+| SPA state | Pinia + Feathers-Pinia |
+| SPA routing | Vue Router |
 | Infrastructure | AWS CDK v2 (TypeScript) |
 | CI/CD | GitHub Actions → AWS via OIDC |
 | Testing | Jest + ts-jest + supertest (bff), Jest (sap-shortcut) |
@@ -191,6 +194,37 @@ GitHub Environments required: `dev`, `staging`, `prod` (set required reviewer on
 | M4 | Email distribution + CTI hook + observability/alarms | Pending |
 | M5 | UAT, performance tuning, security review | Pending |
 | M6 | Prod cutover | Pending |
+
+---
+
+## Frontend Conventions (`packages/web`)
+
+### i18n
+- All user-facing strings must be translated via vue-i18n — English (`en`) and Hebrew (`he`).
+- Never hardcode display strings in templates or component logic.
+
+### Comments & Documentation
+- Keep comments short and simple. Only comment non-obvious behavior; skip self-explanatory code.
+
+### Dependencies
+- Prefer popular npm libraries over complex local implementations.
+- Use VueUse composables when one exists before writing a custom composable.
+
+### Component Syntax
+- Always use `<script setup lang="js">` (JavaScript). Never use Options API.
+- Use Composition API throughout.
+- Prefer `ref()` over `reactive()` for primitives.
+
+### Naming
+| Thing | Convention | Example |
+|-------|-----------|---------|
+| Component files | PascalCase | `UserProfile.vue` |
+| Composable files | camelCase, `use` prefix | `useAuth.ts` |
+| Store files | camelCase, `Store` suffix | `userStore.ts` |
+| Template tags | kebab-case | `<user-profile />` |
+
+### Size
+- Keep components under 200 lines. Extract logic into composables when approaching that limit.
 
 ---
 
