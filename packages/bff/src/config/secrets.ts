@@ -15,8 +15,8 @@ export interface SapCredentials {
 }
 
 export interface AppSecrets {
-  c4cCredentials: SapCredentials;
-  c4cApiKey: string;
+  V2Credentials: SapCredentials;
+  V2ApiKey: string;
   eccCredentials: SapCredentials;
   jwtSigningKey: string;
 }
@@ -39,20 +39,21 @@ async function fetchSecret(secretId: string): Promise<string> {
  * Performs a one-time load from Secrets Manager on first call.
  *
  * In local development, secrets can be faked via environment variables:
- *   SAP_C4C_USERNAME, SAP_C4C_PASSWORD, SAP_C4C_API_KEY,
+ *   SAP_V2_USERNAME, SAP_V2_PASSWORD, SAP_C4C_API_KEY,
  *   SAP_ECC_USERNAME, SAP_ECC_PASSWORD, JWT_SIGNING_KEY
  */
 export async function getSecrets(): Promise<AppSecrets> {
+ 
   if (_secrets) return _secrets;
 
   // Local dev shortcut — avoids needing real Secrets Manager access
-  if (process.env.SAP_C4C_USERNAME) {
+  if (process.env.SAP_V2_USERNAME) {
     _secrets = {
-      c4cCredentials: {
-        username: process.env.SAP_C4C_USERNAME ?? '',
-        password: process.env.SAP_C4C_PASSWORD ?? '',
+      V2Credentials: {
+        username: process.env.SAP_V2_USERNAME ?? '',
+        password: process.env.SAP_V2_PASSWORD ?? '',
       },
-      c4cApiKey: process.env.SAP_C4C_API_KEY ?? '',
+      V2ApiKey: process.env.SAP_C4C_API_KEY ?? '',
       eccCredentials: {
         username: process.env.SAP_ECC_USERNAME ?? '',
         password: process.env.SAP_ECC_PASSWORD ?? '',
@@ -62,16 +63,16 @@ export async function getSecrets(): Promise<AppSecrets> {
     return _secrets;
   }
 
-  const [c4cCredsRaw, c4cApiKey, eccCredsRaw, jwtSigningKey] = await Promise.all([
-    fetchSecret('customer-screen/sap-c4c/technical-user'),
-    fetchSecret('customer-screen/sap-c4c/api-key'),
+  const [V2CredsRaw, V2ApiKey, eccCredsRaw, jwtSigningKey] = await Promise.all([
+    fetchSecret('customer-screen/sap-v2/technical-user'),
+    fetchSecret('customer-screen/sap-v2/api-key'),
     fetchSecret('customer-screen/sap-ecc/credentials'),
     fetchSecret('customer-screen/jwt-signing-key'),
   ]);
 
   _secrets = {
-    c4cCredentials: JSON.parse(c4cCredsRaw) as SapCredentials,
-    c4cApiKey,
+    V2Credentials: JSON.parse(V2CredsRaw) as SapCredentials,
+    V2ApiKey: V2ApiKey,
     eccCredentials: JSON.parse(eccCredsRaw) as SapCredentials,
     jwtSigningKey,
   };

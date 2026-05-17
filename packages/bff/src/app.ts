@@ -3,6 +3,8 @@
 import express, { NextFunction, Request, Response } from 'express';
 import pinoHttp from 'pino-http';
 import { healthRouter } from './routes/health';
+import { accountRouter } from './routes/account';
+import cors from 'cors'
 
 export function createApp(): express.Application {
   const app = express();
@@ -17,8 +19,15 @@ export function createApp(): express.Application {
     }),
   );
 
+  //cors
+  app.use(cors({
+  origin: 'http://localhost:3000'
+}))
+
   // ── Routes ─────────────────────────────────────────────────────────────────
   app.use('/api', healthRouter);
+  app.use('/account', accountRouter)
+
 
   // TODO (M1+): wire in account, contacts, interactions, quotes, visits, leads,
   //             financial, collections, industries, tasks routers here.

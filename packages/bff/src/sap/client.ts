@@ -69,7 +69,7 @@ let _eccClient: AxiosInstance | null = null;
 export function getC4cClient(
   baseUrl: string,
   creds: { username: string; password: string },
-  apiKey: string,
+  apiKey?: string,
 ): AxiosInstance {
   if (!_c4cClient) {
     _c4cClient = createSapClient({ baseUrl, username: creds.username, password: creds.password, apiKey });

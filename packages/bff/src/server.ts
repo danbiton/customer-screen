@@ -3,6 +3,8 @@
  * Run with: pnpm --filter bff dev
  */
 import 'dotenv/config';
+
+
 import { createApp } from './app';
 
 const PORT = process.env.PORT ?? 3001;
