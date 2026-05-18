@@ -89,6 +89,12 @@ export class CustomerScreenStack extends cdk.Stack {
       description: 'SAP ECC API base URL (TBD — see O-2)',
     });
 
+    new ssm.StringParameter(this, 'EmailFromAddress', {
+      parameterName: `/customer-screen/${stage}/email/from-address`,
+      stringValue: 'PLACEHOLDER', // Populate with verified SES sender address (O-4)
+      description: 'Verified SES sender address (From:) for outbound notifications',
+    });
+
     new ssm.StringParameter(this, 'FixedEmailRecipients', {
       parameterName: `/customer-screen/${stage}/email/fixed-recipients`,
       stringValue: '[]', // Populate with JSON array of email addresses (O-3)

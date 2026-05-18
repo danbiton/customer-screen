@@ -68,7 +68,7 @@ jobs:
       - name: Install root + infra dependencies
         run: |
           npm ci
-          cd infra && npm ci
+          cd infra && npm install --prefer-offline
 
       - name: Build BFF (needed for NodejsFunction bundling reference)
         run: npm run build --workspace=packages/bff
