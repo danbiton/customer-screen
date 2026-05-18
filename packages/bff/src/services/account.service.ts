@@ -6,7 +6,6 @@ export async function fetchAccount(id: string) {
 
     const secrets = await getSecrets();
 
-    console.log("secrets: ", secrets)
     const v2 = getC4cClient(
         process.env.SAP_V2_BASE_URL ?? '',
         secrets.V2Credentials,
