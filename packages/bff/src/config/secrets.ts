@@ -39,7 +39,7 @@ async function fetchSecret(secretId: string): Promise<string> {
  * Performs a one-time load from Secrets Manager on first call.
  *
  * In local development, secrets can be faked via environment variables:
- *   SAP_V2_USERNAME, SAP_V2_PASSWORD, SAP_C4C_API_KEY,
+ *   SAP_V2_USERNAME, SAP_V2_PASSWORD, SAP_V2_API_KEY,
  *   SAP_ECC_USERNAME, SAP_ECC_PASSWORD, JWT_SIGNING_KEY
  */
 export async function getSecrets(): Promise<AppSecrets> {
@@ -53,7 +53,7 @@ export async function getSecrets(): Promise<AppSecrets> {
         username: process.env.SAP_V2_USERNAME ?? '',
         password: process.env.SAP_V2_PASSWORD ?? '',
       },
-      V2ApiKey: process.env.SAP_C4C_API_KEY ?? '',
+      V2ApiKey: process.env.SAP_V2_API_KEY ?? '',
       eccCredentials: {
         username: process.env.SAP_ECC_USERNAME ?? '',
         password: process.env.SAP_ECC_PASSWORD ?? '',
