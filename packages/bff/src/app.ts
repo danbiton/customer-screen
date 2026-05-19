@@ -5,6 +5,7 @@ import pinoHttp from 'pino-http';
 import { healthRouter } from './routes/health';
 import { accountRouter } from './routes/account';
 import cors from 'cors'
+import { activityRouter } from './routes/activity';
 
 export function createApp(): express.Application {
   const app = express();
@@ -27,6 +28,7 @@ export function createApp(): express.Application {
   // ── Routes ─────────────────────────────────────────────────────────────────
   app.use('/api', healthRouter);
   app.use('/account', accountRouter)
+  app.use('/activity', activityRouter)
 
 
   // TODO (M1+): wire in account, contacts, interactions, quotes, visits, leads,
