@@ -157,13 +157,15 @@ export interface PhoneCallRequest {
   /** "Inbound" | "Outbound" */
   direction: string;
   phoneNumber: string | undefined;
-  notes: string;
-  quotationNumber: string | undefined;
+  dueDateTime?: string;
+  notes?: string;
+  quotationNumber?: string | undefined;
   /** ILS value — triggers Z1124 auto-create when > 1500 */
-  quotationValue: number | undefined;
+  quotationValue?: number | undefined;
   /** Optional extra recipients for the SES distribution email */
-  recipients: string[];
+  recipients?: string[];
 }
+
 
 export interface PhoneCallResponse {
   phoneCallId: string;

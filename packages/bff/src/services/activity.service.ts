@@ -2,18 +2,11 @@ import { getC4cClient } from '../sap/client';
 import { getSecrets } from '../config/secrets';
 import { logger } from '../config/logger';
 import { sendMail } from './mailer';
+import {PhoneCallRequest} from "../../../shared-types/src/index";
+import { phoneCallCreatedEmail } from '../templates/email/phone-call-created';
 
-interface PhoneCallInput {
-  accountId: string;
-  contactId: string;
-  phoneNumber: string;
-  direction: 'in' | 'out';
-  subject?: string;
-
-}
-
-export async function postPhoneCall(body: PhoneCallInput) {
-  const { accountId, contactId, phoneNumber, direction, subject } = body;
+export async function postPhoneCall(body: PhoneCallRequest) {
+  const { accountId, contactId, phoneNumber, direction, subject, quotationValue } = body;
 
   const secrets = await getSecrets();
   const v2 = getC4cClient(
@@ -61,30 +54,18 @@ export async function postPhoneCall(body: PhoneCallInput) {
 
     throw error;
   }
+  if(quotationValue && quotationValue > 1500){
+    await postQuoteFollowUp(body)
+  }
 
-  // ---- EMAIL ----
-  const emailContent = {
-    subject: 'Phone Call Created',
-
-    htmlBody: `
-      <h2>Phone call created</h2>
-      <p><b>Subject:</b> ${payload.subject}</p>
-      <p><b>Phone:</b> ${phoneNumber}</p>
-      <p><b>Direction:</b> ${payload.direction}</p>
-      <p><b>Account:</b> ${accountId}</p>
-      <p><b>Contact:</b> ${contactId}</p>
-    `,
-
-    textBody: `
-      Phone call created
-
-      Subject: ${payload.subject}
-      Phone: ${phoneNumber}
-      Direction: ${payload.direction}
-      Account: ${accountId}
-      Contact: ${contactId}
-    `,
-  };
+ const emailContent =
+  phoneCallCreatedEmail({
+    subject: payload.subject,
+    phoneNumber: payload.phoneNumber ?? '',
+    direction: payload.direction,
+    accountId,
+    contactId,
+  });
 
   try {
     const emailSent =
@@ -106,16 +87,12 @@ export async function postPhoneCall(body: PhoneCallInput) {
   }
   return response.data;
 }
-interface QuoteFollowUpInput {
-  accountId: string;
-  contactId: string;
-  quoteNumber?: string;
-  notes?: string;
-  dueDateTime?: string;
-}
 
-export async function postQuoteFollowUp(input: QuoteFollowUpInput) {
-  const { accountId, contactId, quoteNumber, notes, dueDateTime } = input;
+
+export async function postQuoteFollowUp(body: PhoneCallRequest ) {
+  const { accountId, contactId, quotationValue, notes } = body;
+
+  logger.info('the quote value is:', {quotationValue})
 
   const secrets = await getSecrets();
   const v2 = getC4cClient(
@@ -124,13 +101,13 @@ export async function postQuoteFollowUp(input: QuoteFollowUpInput) {
   );
 
   const payload = {
-    description: quoteNumber ? `Quote Follow-Up: ${quoteNumber}` : 'Quote Follow-Up',
+    description: "Test for tracking quotes above 1500 ILS",
     account: { id: accountId },
     primaryContact: { id: contactId },
     distributionChannel: 'DC01',
     division: '00',
     startDateTime: new Date().toISOString(),
-    // dueDateTime: dueDateTime ?? getNextBusinessDay(),
+    dueDateTime: new Date().toISOString(),
     priority: 'URGENT',
     status: 'OPEN',
     taskCategory: 'Z1124',

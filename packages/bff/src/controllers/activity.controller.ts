@@ -25,12 +25,12 @@ export async function createPhoneCall(req: Request, res: Response) {
   }
 }
 export async function createQuoteFollowUp(req: Request, res: Response) {
-  const { accountId, contactId, quoteNumber, notes, dueDateTime } = req.body;
+  const { accountId, quotationNumber } = req.body;
 
-  logger.info('createQuoteFollowUp called', { accountId, quoteNumber });
+  logger.info('createQuoteFollowUp called', { accountId, quotationNumber });
 
   try {
-    const result = await postQuoteFollowUp({ accountId, contactId, quoteNumber, notes, dueDateTime });
+    const result = await postQuoteFollowUp(req.body);
 
     logger.info('createQuoteFollowUp success', { accountId });
     res.status(201).json(result);
