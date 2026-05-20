@@ -3,4 +3,4 @@ import { getAccountById } from '../controllers/account.controller';
 
 export const accountRouter = Router();
 
-accountRouter.get('/accountId/:id', getAccountById);
+accountRouter.get('/:id', getAccountById);

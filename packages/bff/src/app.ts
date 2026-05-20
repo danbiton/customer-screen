@@ -27,8 +27,8 @@ export function createApp(): express.Application {
 
   // ── Routes ─────────────────────────────────────────────────────────────────
   app.use('/api', healthRouter);
-  app.use('/account', accountRouter)
-  app.use('/activity', activityRouter)
+  app.use('/api/account', accountRouter)
+  app.use('/api/activity', activityRouter)
 
 
   // TODO (M1+): wire in account, contacts, interactions, quotes, visits, leads,
