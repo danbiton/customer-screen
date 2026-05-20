@@ -184,6 +184,14 @@ export interface QuoteFollowUpRequest {
   dueDateTime: string; // ISO 8601
   notes: string;
 }
+export interface ReminderTaskRequest{
+  accountId: string;
+  contactId: string;
+  dueDateTime?: string | undefined; 
+  notes?: string | undefined;
+  employeeId?: string | undefined;
+  quotationNumber?: string | undefined;
+}
 
 export interface BulkQuoteFollowUpRequest {
   accountId: string;

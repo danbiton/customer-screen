@@ -2,8 +2,9 @@ import { getC4cClient } from '../sap/client';
 import { getSecrets } from '../config/secrets';
 import { logger } from '../config/logger';
 import { sendMail } from './mailer';
-import {PhoneCallRequest} from "../../../shared-types/src/index";
+import {PhoneCallRequest, ReminderTaskRequest} from "../../../shared-types/src/index";
 import { phoneCallCreatedEmail } from '../templates/email/phone-call-created';
+import { getNextBusinessDay } from '../utils/date';
 
 export async function postPhoneCall(body: PhoneCallRequest) {
   const { accountId, contactId, phoneNumber, direction, subject, quotationValue } = body;
@@ -119,4 +120,37 @@ export async function postQuoteFollowUp(body: PhoneCallRequest ) {
 
   const response = await v2.post('task-service/tasks', payload);
   return response.data;
+}
+
+export async function postReminderTask(body:ReminderTaskRequest){
+
+   const { accountId, contactId, dueDateTime, notes } = body;
+
+ 
+
+  const secrets = await getSecrets();
+  const v2 = getC4cClient(
+    process.env.SAP_V2_BASE_URL ?? '',
+    secrets.V2Credentials,
+  );
+    const payload = {
+    description: 'Customer follow-up reminder for quotation',
+    account: { id: accountId },
+    primaryContact: { id: contactId },
+    distributionChannel: 'DC01',
+    division: '00',
+    startDateTime: new Date().toISOString(),
+    dueDateTime: dueDateTime ? dueDateTime : getNextBusinessDay() ,
+    priority: 'URGENT',
+    status: 'OPEN',
+    taskCategory: 'Z1116',
+    isMandatory: true,
+    notes: notes ? [{ content: notes }] : [],
+  };
+  logger.debug('postReminderTask payload', { payload });
+
+  const response = await v2.post('task-service/tasks', payload);
+  return response.data;
+
+
 }

@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { postPhoneCall, postQuoteFollowUp } from '../services/activity.service';
+import { postPhoneCall, postQuoteFollowUp, postReminderTask } from '../services/activity.service';
 import { logger } from '../config/logger';
 
 export async function createPhoneCall(req: Request, res: Response) {
@@ -45,4 +45,27 @@ export async function createQuoteFollowUp(req: Request, res: Response) {
       },
     });
   }
+}
+export async function createReminderTask(req: Request, res: Response){
+  const {accountId, notes, dueDate, employeeId} = req.body;
+  logger.info('createReminderTask called', { accountId, notes, dueDate, employeeId });
+
+  try {
+    const result = await postReminderTask(req.body);
+
+    logger.info('createReminderTask success', { accountId });
+    res.status(201).json(result);
+
+  } catch (error: any) {
+    logger.error('createReminderTask failed', { accountId, error: error.message });
+
+    res.status(500).json({
+      error: {
+        code: 'SAP_ERROR',
+        message: 'Failed to create reminder task',
+      },
+    });
+  }
+
+
 }

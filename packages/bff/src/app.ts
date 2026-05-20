@@ -6,7 +6,9 @@ import { healthRouter } from './routes/health';
 import { accountRouter } from './routes/account';
 import cors from 'cors'
 import { activityRouter } from './routes/activity';
-
+import { quotesRouter} from "./routes/quotes"
+import {visitsRouter} from "./routes/visits";
+import { leadsRouter } from './routes/leads';
 export function createApp(): express.Application {
   const app = express();
 
@@ -29,6 +31,9 @@ export function createApp(): express.Application {
   app.use('/api', healthRouter);
   app.use('/api/account', accountRouter)
   app.use('/api/activity', activityRouter)
+  app.use('/api/quotes', quotesRouter);
+  app.use('/api/visits', visitsRouter )
+  app.use('/api/leads', leadsRouter);
 
 
   // TODO (M1+): wire in account, contacts, interactions, quotes, visits, leads,
