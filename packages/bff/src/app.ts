@@ -7,8 +7,7 @@ import { accountRouter } from './routes/account';
 import cors from 'cors'
 import { activityRouter } from './routes/activity';
 import { quotesRouter} from "./routes/quotes"
-import {visitsRouter} from "./routes/visits";
-import { leadsRouter } from './routes/leads';
+
 export function createApp(): express.Application {
   const app = express();
 
@@ -29,6 +28,9 @@ export function createApp(): express.Application {
 
   // ── Routes ─────────────────────────────────────────────────────────────────
   app.use('/api', healthRouter);
+  app.use('/account', accountRouter)
+  app.use('/activity', activityRouter)
+  app.use('/quotes', quotesRouter);
   app.use('/api/account', accountRouter)
   app.use('/api/activity', activityRouter)
   app.use('/api/quotes', quotesRouter);
