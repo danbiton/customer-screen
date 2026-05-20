@@ -6,7 +6,9 @@ import { healthRouter } from './routes/health';
 import { accountRouter } from './routes/account';
 import cors from 'cors'
 import { activityRouter } from './routes/activity';
-import { quotesRouter} from "./routes/quotes"
+import { quotesRouter } from "./routes/quotes"
+import { visitsRouter } from './routes/visits';
+import { leadsRouter } from './routes/leads';
 
 export function createApp(): express.Application {
   const app = express();
@@ -23,8 +25,8 @@ export function createApp(): express.Application {
 
   //cors
   app.use(cors({
-  origin: 'http://localhost:3000'
-}))
+    origin: 'http://localhost:3000'
+  }))
 
   // ── Routes ─────────────────────────────────────────────────────────────────
   app.use('/api', healthRouter);
@@ -34,12 +36,8 @@ export function createApp(): express.Application {
   app.use('/api/account', accountRouter)
   app.use('/api/activity', activityRouter)
   app.use('/api/quotes', quotesRouter);
-  app.use('/api/visits', visitsRouter )
+  app.use('/api/visits', visitsRouter)
   app.use('/api/leads', leadsRouter);
-
-
-  // TODO (M1+): wire in account, contacts, interactions, quotes, visits, leads,
-  //             financial, collections, industries, tasks routers here.
 
   // ── 404 ────────────────────────────────────────────────────────────────────
   app.use((_req: Request, res: Response) => {

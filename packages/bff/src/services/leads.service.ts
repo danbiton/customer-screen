@@ -23,3 +23,4 @@ export async function fetchOpenLeads(accountId: string) {
 
     return response.data.value;
 }
+
