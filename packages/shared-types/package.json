@@ -4,7 +4,7 @@
   "private": true,
   "description": "Shared TypeScript DTOs consumed by both the BFF and the Vue SPA",
   "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "types": "src/index.ts",
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit"
