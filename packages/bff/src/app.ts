@@ -9,6 +9,7 @@ import { activityRouter } from './routes/activity';
 import { quotesRouter } from "./routes/quotes"
 import { visitsRouter } from './routes/visits';
 import { leadsRouter } from './routes/leads';
+import { logger, pinoLogger } from './config/logger';
 
 export function createApp(): express.Application {
   const app = express();
@@ -17,13 +18,12 @@ export function createApp(): express.Application {
   app.use(express.json({ limit: '1mb' }));
   app.use(
     pinoHttp({
-      level: process.env.LOG_LEVEL ?? 'info',
+      logger: pinoLogger,
       // Never log Authorization headers or credentials
       redact: ['req.headers.authorization', 'req.headers.cookie'],
     }),
   );
 
-  //cors
   app.use(cors({
     origin: 'http://localhost:3000'
   }))
@@ -44,7 +44,7 @@ export function createApp(): express.Application {
   // ── Error handler ──────────────────────────────────────────────────────────
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-    console.error(err);
+    logger.error('Unhandled error', { err: err.message });
     res
       .status(500)
       .json({ error: { code: 'INTERNAL_ERROR', message: 'An unexpected error occurred' } });

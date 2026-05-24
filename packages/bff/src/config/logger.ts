@@ -1,26 +1,14 @@
-const LOG_LEVEL = process.env.LOG_LEVEL ?? 'debug';
+import pino from 'pino';
 
-const levels: Record<string, number> = {
-  debug: 0,
-  info:  1,
-  warn:  2,
-  error: 3,
-};
+const _pino = pino({ level: process.env.LOG_LEVEL ?? 'info' });
 
-function log(level: string, message: string, meta?: object) {
-  if (levels[level] < levels[LOG_LEVEL]) return;
+// Raw pino instance — used by pinoHttp in app.ts
+export const pinoLogger = _pino;
 
-  console.log(JSON.stringify({
-    level,
-    message,
-    ...meta,
-    timestamp: new Date().toISOString(),
-  }));
-}
-
+// Adapter keeping the existing (message, meta?) call signature used across services/controllers
 export const logger = {
-  debug: (message: string, meta?: object) => log('debug', message, meta),
-  info:  (message: string, meta?: object) => log('info',  message, meta),
-  warn:  (message: string, meta?: object) => log('warn',  message, meta),
-  error: (message: string, meta?: object) => log('error', message, meta),
+  debug: (msg: string, meta?: object) => meta ? _pino.debug(meta, msg) : _pino.debug(msg),
+  info:  (msg: string, meta?: object) => meta ? _pino.info(meta, msg)  : _pino.info(msg),
+  warn:  (msg: string, meta?: object) => meta ? _pino.warn(meta, msg)  : _pino.warn(msg),
+  error: (msg: string, meta?: object) => meta ? _pino.error(meta, msg) : _pino.error(msg),
 };
