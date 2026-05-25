@@ -1,7 +1,7 @@
 import { getC4cClient } from '../sap/client';
 import { getSecrets } from '../config/secrets';
 import { logger } from '../config/logger';
-import { getStartDate60DaysAgo } from '../utils/date';
+import { getDaysAgo } from '../utils/date';
 import { OpenLeadsSchema } from "../validation/leads/leads.schema";
 import { BffError } from '../utils/errors';
 
@@ -12,7 +12,7 @@ export async function fetchOpenLeads(accountId: string) {
         secrets.V2Credentials,
     );
 
-    const startDate = getStartDate60DaysAgo();
+    const startDate = getDaysAgo(60);
 
     const filter = `account/id eq '${accountId}' and status eq '1' and adminData/createdOn ge ${startDate}`;
     const select = `adminData/updatedOn,owner,name,origin,lifeCycleStatus`;
