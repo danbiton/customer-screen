@@ -40,7 +40,7 @@ describe('POST /api/activity/phone-call', () => {
   });
 
   it('returns 500 with error envelope when service throws', async () => {
-    mockPostPhoneCall.mockRejectedValue(new Error('SAP unavailable'));
+    mockPostPhoneCall.mockRejectedValue({ code: 'SAP_ERROR', message: 'SAP unavailable', traceId: 'test-trace' });
 
     const res = await request(app).post('/api/activity/phone-call').send(validBody);
 
@@ -70,7 +70,7 @@ describe('POST /api/activity/quote-followup', () => {
   });
 
   it('returns 500 with error envelope when service throws', async () => {
-    mockPostQuoteFollowUp.mockRejectedValue(new Error('SAP unavailable'));
+    mockPostQuoteFollowUp.mockRejectedValue({ code: 'SAP_ERROR', message: 'SAP unavailable', traceId: 'test-trace' });
 
     const res = await request(app).post('/api/activity/quote-followup').send(validBody);
 
@@ -99,7 +99,7 @@ describe('POST /api/activity/reminder-task', () => {
   });
 
   it('returns 500 with error envelope when service throws', async () => {
-    mockPostReminderTask.mockRejectedValue(new Error('SAP unavailable'));
+    mockPostReminderTask.mockRejectedValue({ code: 'SAP_ERROR', message: 'SAP unavailable', traceId: 'test-trace' });
 
     const res = await request(app).post('/api/activity/reminder-task').send(validBody);
 

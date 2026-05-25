@@ -2,7 +2,7 @@ import { getC4cClient } from '../sap/client';
 import { getSecrets } from '../config/secrets';
 import { logger } from '../config/logger';
 import {SapVisitsSchema} from "../validation/visits/visits.schema"
-import { makeBffError } from '../utils/errors';
+import { BffError } from '../utils/errors';
 
 export async function fetchFieldRepVisits(accountId: string) {
   const secrets = await getSecrets();
@@ -23,6 +23,6 @@ export async function fetchFieldRepVisits(accountId: string) {
       accountId,
       error: error.response?.data ?? error.message,
     });
-    throw makeBffError('SAP_VISITS_FAILED', 'Failed to fetch field rep visits', error.response?.status);
+    throw new BffError('SAP_VISITS_FAILED', 'Failed to fetch field rep visits', error.response?.status);
   }
 }

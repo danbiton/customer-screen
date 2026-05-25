@@ -2,12 +2,12 @@ import { getC4cClient } from '../sap/client';
 import { getSecrets } from '../config/secrets';
 import { logger } from '../config/logger';
 import { sendMail } from './mailer';
-import { PhoneCallRequest, ReminderTaskRequest, BffError } from "@customer-screen/shared-types";
+import { PhoneCallRequest, ReminderTaskRequest } from "@customer-screen/shared-types";
 import { phoneCallCreatedEmail } from '../templates/email/phone-call-created';
 import { getNextBusinessDay } from '../utils/date';
 import { TaskPriority, TaskCategory, TaskStatus, DistributionChannel, Division } from "@customer-screen/shared-types"
 import { QUOTE_FOLLOW_UP_THRESHOLD } from '../sap/constants';
-import { makeBffError } from '../utils/errors';
+import { BffError } from '../utils/errors';
 
 
 
@@ -55,7 +55,7 @@ export async function postPhoneCall(body: PhoneCallRequest) {
       accountId,
       error: error.response?.data ?? error.message,
     });
-    throw makeBffError('SAP_PHONE_CALL_FAILED', 'Failed to create phone call', error.response?.status);
+    throw new BffError('SAP_PHONE_CALL_FAILED', 'Failed to create phone call', error.response?.status);
   }
 
   const emailContent = phoneCallCreatedEmail({
@@ -77,7 +77,7 @@ export async function postPhoneCall(body: PhoneCallRequest) {
   return response.data;
 }
 
-export async function postQuoteFollowUp(body: PhoneCallRequest) {
+export async function postQuoteFollowUp(body: Pick<PhoneCallRequest, 'accountId' | 'contactId' | 'notes'>) {
   const { accountId, contactId, notes } = body;
 
   const secrets = await getSecrets();
@@ -92,7 +92,7 @@ export async function postQuoteFollowUp(body: PhoneCallRequest) {
     distributionChannel: DistributionChannel.DC01,
     division: Division.DEFAULT,
     startDateTime: new Date().toISOString(),
-    dueDateTime: new Date().toISOString(),
+    dueDateTime: getNextBusinessDay(),
     priority: TaskPriority.URGENT,
     status: TaskStatus.OPEN,
     taskCategory: TaskCategory.QUOTE_FOLLOW_UP,
@@ -108,7 +108,7 @@ export async function postQuoteFollowUp(body: PhoneCallRequest) {
       accountId,
       error: error.response?.data ?? error.message,
     });
-    throw makeBffError('SAP_QUOTE_FOLLOW_UP_FAILED', 'Failed to create quote follow-up task', error.response?.status);
+    throw new BffError('SAP_QUOTE_FOLLOW_UP_FAILED', 'Failed to create quote follow-up task', error.response?.status);
   }
 }
 
@@ -145,6 +145,6 @@ export async function postReminderTask(body: ReminderTaskRequest) {
       accountId,
       error: error.response?.data ?? error.message,
     });
-    throw makeBffError('SAP_REMINDER_TASK_FAILED', 'Failed to create reminder task', error.response?.status);
+    throw new BffError('SAP_REMINDER_TASK_FAILED', 'Failed to create reminder task', error.response?.status);
   }
 }

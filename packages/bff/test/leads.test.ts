@@ -34,7 +34,7 @@ describe('GET /api/leads/:id', () => {
   });
 
   it('returns 500 with error envelope when service throws', async () => {
-    mockFetchOpenLeads.mockRejectedValue(new Error('SAP unavailable'));
+    mockFetchOpenLeads.mockRejectedValue({ code: 'SAP_ERROR', message: 'SAP unavailable', traceId: 'test-trace' });
 
     const res = await request(app).get('/api/leads/acc-1');
 

@@ -9,7 +9,6 @@ export const healthRouter = Router();
  * Returns 200 when the Lambda is warm and the Express app is healthy.
  */
 healthRouter.get('/health', (_req, res) => {
-  console.log('Health check endpoint called');
   res.json({
     status: 'ok',
     service: 'customer-screen-bff',

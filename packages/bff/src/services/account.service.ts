@@ -1,7 +1,7 @@
 import { getC4cClient } from '../sap/client';
 import { getSecrets } from '../config/secrets';
 import { AccountSchema } from '../validation/account/account.schema';
-import { makeBffError } from '../utils/errors';
+import { BffError } from '../utils/errors';
 import { logger } from '../config/logger';
 import { Account } from '@customer-screen/shared-types';
 
@@ -26,7 +26,7 @@ export async function fetchAccount(id: string) {
             id,
             error: error.response?.data ?? error.message,
         });
-        throw makeBffError('SAP_ACCOUNT_FAILED', 'Failed to fetch account', error.response?.status);
+        throw new BffError('SAP_ACCOUNT_FAILED', 'Failed to fetch account', error.response?.status);
     }
 
 }

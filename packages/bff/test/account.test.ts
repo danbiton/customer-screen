@@ -11,7 +11,7 @@ describe('GET /api/account/:id', () => {
   beforeEach(() => jest.resetAllMocks());
 
   it('returns 200 with account data on success', async () => {
-    const account = { id: 'acc-1', displayId: '1000001', formattedName: 'ACME Corp' };
+    const account = { id: 'acc-1', displayId: '1000001', formattedName: 'ACME Corp', lifeCycleStatus: '2', lifeCycleStatusDescription: 'Active', extensions: { Z_ECCAccountCode: '10001' } };
     mockFetchAccount.mockResolvedValue(account);
 
     const res = await request(app).get('/api/account/acc-1');
@@ -22,7 +22,7 @@ describe('GET /api/account/:id', () => {
   });
 
   it('returns 500 with error envelope when service throws', async () => {
-    mockFetchAccount.mockRejectedValue(new Error('SAP unavailable'));
+    mockFetchAccount.mockRejectedValue({ code: 'SAP_ERROR', message: 'SAP unavailable', traceId: 'test-trace' });
 
     const res = await request(app).get('/api/account/acc-1');
 

@@ -52,6 +52,9 @@
             "src/**/*.ts"
         ],
         "coverageDirectory": "coverage",
+        "moduleNameMapper": {
+            "^@customer-screen/shared-types$": "<rootDir>/../shared-types/src/index.ts"
+        },
         "globals": {
             "ts-jest": {
                 "tsconfig": "tsconfig.test.json"

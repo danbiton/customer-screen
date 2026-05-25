@@ -36,7 +36,7 @@ describe('GET /api/quotes/:id', () => {
   });
 
   it('returns 500 with error envelope when service throws', async () => {
-    mockFetchQuoteFollowUpActivities.mockRejectedValue(new Error('SAP unavailable'));
+    mockFetchQuoteFollowUpActivities.mockRejectedValue({ code: 'SAP_ERROR', message: 'SAP unavailable', traceId: 'test-trace' });
 
     const res = await request(app).get('/api/quotes/acc-1');
 

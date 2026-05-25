@@ -2,7 +2,8 @@ import { getC4cClient } from '../sap/client';
 import { getSecrets } from '../config/secrets';
 import { logger } from '../config/logger';
 import { QuoteFollowUpsResponseSchema } from '../validation/quotes/quotes.schema';
-import { makeBffError } from '../utils/errors';
+import { BffError } from '../utils/errors';
+import { getStartDate60DaysAgo } from '../utils/date';
 export async function fetchQuoteFollowUpActivities(accountId: string) {
     const secrets = await getSecrets();
     const v2 = getC4cClient(
@@ -27,13 +28,7 @@ export async function fetchQuoteFollowUpActivities(accountId: string) {
       accountId,
       error: error.response?.data ?? error.message,
     });
-    throw makeBffError('SAP_QUOTES_FAILED', 'Failed to fetch quote follow-up activities', error.response?.status);
+    throw new BffError('SAP_QUOTES_FAILED', 'Failed to fetch quote follow-up activities', error.response?.status);
   }
 }
 
-function getStartDate60DaysAgo(): string {
-    const date = new Date();
-    date.setDate(date.getDate() - 60);
-    date.setHours(0, 0, 0, 0);
-    return date.toISOString();
-}
