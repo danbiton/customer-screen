@@ -18,9 +18,9 @@ export function getNextBusinessDay(): string {
   return date.toISOString();
 }
 
-export function getStartDate60DaysAgo(): string {
+export function getDaysAgo(days: number): string {
   const date = new Date();
-  date.setDate(date.getDate() - 60);
+  date.setDate(date.getDate() - days);
   date.setHours(0, 0, 0, 0);
   return date.toISOString();
 }
