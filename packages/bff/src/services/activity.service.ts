@@ -46,7 +46,7 @@ export async function postPhoneCall(body: PhoneCallRequest) {
           accountId,
           error: error.message,
         });
-       
+
       }
     }
 
@@ -71,7 +71,7 @@ export async function postPhoneCall(body: PhoneCallRequest) {
     logger.info('Email send result', { emailSent });
   } catch (error: any) {
     logger.error('Failed to send email', { error: error.message });
-   
+
   }
 
   return response.data;
