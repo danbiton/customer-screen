@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { fetchFieldRepVisits } from '../services/visits.service';
 import { logger } from '../config/logger';
+import { Visit } from '@customer-screen/shared-types';
 
 export async function getFieldRepVisits(req: Request, res: Response) {
   const { id } = req.params;
@@ -8,19 +9,14 @@ export async function getFieldRepVisits(req: Request, res: Response) {
   logger.info('getFieldRepVisits called', { id });
 
   try {
-    const result = await fetchFieldRepVisits(id);
+    const sapVisits: Visit[] = await fetchFieldRepVisits(id);
 
     logger.info('getFieldRepVisits success', { id });
-    res.json(result);
+    res.json(sapVisits);
 
   } catch (error: any) {
     logger.error('getFieldRepVisits failed', { id, error: error.message });
 
-    res.status(500).json({
-      error: {
-        code: 'SAP_ERROR',
-        message: 'Failed to fetch field rep visits',
-      },
-    });
+    res.status(error.sapStatus ?? 500).json({ error })
   }
 }

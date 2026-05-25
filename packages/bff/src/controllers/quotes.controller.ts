@@ -1,26 +1,21 @@
 import { Request, Response } from 'express';
 import { fetchQuoteFollowUpActivities } from "../services/quotes.service";
 import { logger } from '../config/logger';
-
+import {QuoteFollowUpRow} from '@customer-screen/shared-types';
 export async function getQuoteFollowUpActivities(req: Request, res: Response) {
   const { id } = req.params;
 
   logger.info('getQuoteFollowUpActivities called', { id });
 
   try {
-    const result = await fetchQuoteFollowUpActivities(id);
+    const quotes: QuoteFollowUpRow[]= await fetchQuoteFollowUpActivities(id);
 
     logger.info('getQuoteFollowUpActivities success', { id });
-    res.json(result);
+    res.json(quotes);
 
   } catch (error: any) {
     logger.error('getQuoteFollowUpActivities failed', { id, error: error.message });
 
-    res.status(500).json({
-      error: {
-        code: 'SAP_ERROR',
-        message: 'Failed to fetch quote follow-up activities',
-      },
-    });
+    res.status(error.sapStatus ?? 500).json({ error });
   }
 }

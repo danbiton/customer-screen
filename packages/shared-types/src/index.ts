@@ -13,6 +13,8 @@
 
 // ── Error envelope ────────────────────────────────────────────────────────────
 
+export * from './enums';
+
 export interface BffError {
   code: string;
   message: string;
@@ -44,7 +46,8 @@ export interface Account {
   displayId: string;
   formattedName: string;
   /** ECC Customer ID — used for financial/collections/industries endpoints */
-  z_ECCAccountCode: string;
+   extensions: {Z_ECCAccountCode: string}  
+ 
   lifeCycleStatus: string;
   lifeCycleStatusDescription: string;
 }
@@ -83,31 +86,43 @@ export interface RecentInteraction {
 // ── Quote Follow-Up ───────────────────────────────────────────────────────────
 
 export interface QuoteFollowUpRow {
-  id: string;
   displayId: string;
-  description: string;
-  createdOn: string; // ISO 8601
-  dueDate: string;   // ISO 8601 date
-  value: number;
-  currency: string;
-  status: string;
-  statusDescription: string;
+  documentDate: string; // ISO 8601 date
+  // totalValues: number;
+ owner: {
+  partyId: string;
+  partyDisplayId: string;
+  partyName: string;
+  email?: string;
+};
+  lifeCycleStatus: string;
+  progressStatus: string;
+  validityPeriod: {
+    startDate: string;
+    endDate: string;
+  };
 }
 
-export interface QuoteFollowUpsResponse {
-  rows: QuoteFollowUpRow[];
-  totalValue: number;
-}
+// export interface QuoteFollowUpsResponse {
+//   rows: QuoteFollowUpRow[];
+//   // totalValue: number;
+// }
 
 // ── Visits ────────────────────────────────────────────────────────────────────
 
 export interface Visit {
-  type: 'visit';
-  date: string;   // ISO 8601
-  notes: string;
+  id: string;
   status: string;
-  salesRep: string;
-  fieldRep: string | undefined;
+  scheduledStartDateTime: string; // ISO 8601
+  owner: {
+    formattedName: string;
+  };
+  organizer?: {
+    formattedName: string;
+  };
+  notes?: {
+    plainContent: string;
+  }[];
 }
 
 // ── Open Leads ────────────────────────────────────────────────────────────────
@@ -115,11 +130,22 @@ export interface Visit {
 export interface OpenLead {
   id: string;
   name: string;
-  updatedOn: string; // ISO 8601
-  owner: string;
-  description: string;
-  source: string;
-  status: string;
+
+  adminData: {
+    updatedOn: string; // ISO 8601
+  };
+
+  owner: {
+    id: string;
+    displayId: string;
+    addressId: string;
+    determinationMethod: string;
+    formattedName: string;
+    email: string;
+  };
+
+  origin?: string;
+  lifeCycleStatus?: string;
 }
 
 // ── Financial Snapshot (ECC) ──────────────────────────────────────────────────
@@ -156,7 +182,7 @@ export interface PhoneCallRequest {
   subject: string;
   /** "Inbound" | "Outbound" */
   direction: string;
-  phoneNumber: string | undefined;
+  phoneNumber?: string | undefined;
   dueDateTime?: string;
   notes?: string;
   quotationNumber?: string | undefined;

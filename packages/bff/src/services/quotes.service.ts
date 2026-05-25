@@ -1,7 +1,8 @@
 import { getC4cClient } from '../sap/client';
 import { getSecrets } from '../config/secrets';
 import { logger } from '../config/logger';
-
+import { QuoteFollowUpsResponseSchema } from '../validation/quotes/quotes.schema';
+import { makeBffError } from '../utils/errors';
 export async function fetchQuoteFollowUpActivities(accountId: string) {
     const secrets = await getSecrets();
     const v2 = getC4cClient(
@@ -15,13 +16,19 @@ export async function fetchQuoteFollowUpActivities(accountId: string) {
     const select = `displayId,documentDate,totalValues,owner,lifeCycleStatus,progressStatus,validityPeriod`;
     logger.info('select:' , {select});
 
-    logger.debug('fetchQuoteFollowUpActivities query', { accountId, startDate });
-
+   
+  try {
     const response = await v2.get(
-        `sales-quote-service/salesQuotes?$filter=${filter}&$select=${select}&$orderby=adminData/createdOn desc`,
+      `sales-quote-service/salesQuotes?$filter=${filter}&$select=${select}&$orderby=adminData/createdOn desc`,
     );
-
-    return response.data.value;
+    return QuoteFollowUpsResponseSchema.parse(response.data.value);
+  } catch (error: any) {
+    logger.error('Failed to fetch quote follow-up activities', {
+      accountId,
+      error: error.response?.data ?? error.message,
+    });
+    throw makeBffError('SAP_QUOTES_FAILED', 'Failed to fetch quote follow-up activities', error.response?.status);
+  }
 }
 
 function getStartDate60DaysAgo(): string {

@@ -1,70 +1,59 @@
 import { Request, Response } from 'express';
 import { postPhoneCall, postQuoteFollowUp, postReminderTask } from '../services/activity.service';
 import { logger } from '../config/logger';
+import { CreatePhoneCallSchema } from '../validation/activity/phone-call.schema';
+import { CreateReminderTaskSchema } from '../validation/activity/reminder-task.schema';
+import { makeBffError } from '../utils/errors';
+
 
 export async function createPhoneCall(req: Request, res: Response) {
-  const { accountId, contactId,phoneNumber, direction, subject } = req.body;
+  console.log("req:", req.body)
+  const body = CreatePhoneCallSchema.parse(req.body);
+  console.log("body: ", body);
 
-  logger.info('createPhoneCall called', { accountId, direction });
 
   try {
-    const result = await postPhoneCall({ accountId, contactId, phoneNumber, direction, subject });
-
-    logger.info('createPhoneCall success', { accountId });
+    const result = await postPhoneCall(body);
     res.status(201).json(result);
 
   } catch (error: any) {
-    logger.error('createPhoneCall failed', { accountId, error: error.message });
-
-    res.status(500).json({
-      error: {
-        code: 'SAP_ERROR',
-        message: 'Failed to create phone call',
-      },
-    });
+    logger.error('createPhoneCall failed', { accountId: body.accountId, error: error.message });
+    res.status(error.sapStatus ?? 500).json(makeBffError('SAP_ERROR', 'Failed to create phone call', error.response?.status));
   }
 }
 export async function createQuoteFollowUp(req: Request, res: Response) {
   const { accountId, quotationNumber } = req.body;
 
-  logger.info('createQuoteFollowUp called', { accountId, quotationNumber });
+
 
   try {
     const result = await postQuoteFollowUp(req.body);
 
-    logger.info('createQuoteFollowUp success', { accountId });
+
     res.status(201).json(result);
 
   } catch (error: any) {
     logger.error('createQuoteFollowUp failed', { accountId, error: error.message });
 
-    res.status(500).json({
-      error: {
-        code: 'SAP_ERROR',
-        message: 'Failed to create quote follow-up task',
-      },
-    });
+   res.status(error.sapStatus ?? 500).json(makeBffError('SAP_ERROR', 'Failed to create quote follow-up task', error.response?.status));
   }
 }
-export async function createReminderTask(req: Request, res: Response){
-  const {accountId, notes, dueDate, employeeId} = req.body;
-  logger.info('createReminderTask called', { accountId, notes, dueDate, employeeId });
 
+export async function createReminderTask(req: Request, res: Response) {
+
+
+  const body = CreateReminderTaskSchema.parse(req.body)
+  console.log("body: ", body)
   try {
-    const result = await postReminderTask(req.body);
+    const result = await postReminderTask(body);
 
-    logger.info('createReminderTask success', { accountId });
+
     res.status(201).json(result);
 
   } catch (error: any) {
-    logger.error('createReminderTask failed', { accountId, error: error.message });
+    // logger.error('createReminderTask failed', { accountId, error: error.message });
 
-    res.status(500).json({
-      error: {
-        code: 'SAP_ERROR',
-        message: 'Failed to create reminder task',
-      },
-    });
+    res.status(error.sapStatus ?? 500).json(makeBffError('SAP_ERROR', 'Failed to create reminder task', error.response?.status));
   }
 
 

@@ -1,0 +1,1 @@
+export const QUOTE_FOLLOW_UP_THRESHOLD = 1500;

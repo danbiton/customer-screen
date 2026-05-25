@@ -5,8 +5,13 @@
  * - Singleton per Lambda execution environment (cached on module scope).
  * - Retries 502/503/504/ECONNRESET once with exponential backoff; never retries 4xx.
  */
+
 import axios, { AxiosInstance, AxiosError } from 'axios';
 import https from 'https';
+import { logger } from '../config/logger';
+
+
+
 
 interface SapClientOptions {
   baseUrl: string;
@@ -53,6 +58,48 @@ export function createSapClient(opts: SapClientOptions): AxiosInstance {
     },
     timeout: 25_000,
   });
+
+
+
+  // ── Request interceptor ─────────────────────────
+  instance.interceptors.request.use((config) => {
+
+    logger.info('SAP request', {
+      method: config.method?.toUpperCase(),
+      url: config.url,
+      baseURL: config.baseURL,
+    });
+
+    return config;
+  });
+
+  // ── Response interceptor ───────────────────────
+  instance.interceptors.response.use(
+    (response) => {
+
+      logger.info('SAP response', {
+        method: response.config.method?.toUpperCase(),
+        url: response.config.url,
+        status: response.status,
+      });
+
+      return response;
+    },
+
+    (error) => {
+
+      logger.error('SAP request failed', {
+        method: error.config?.method?.toUpperCase(),
+        url: error.config?.url,
+        status: error.response?.status,
+        error: error.message,
+        data: error.response?.data,
+      });
+
+      return Promise.reject(error);
+    },
+  );
+
 
   // Wrap every request in the retry logic
   const original = instance.request.bind(instance);
