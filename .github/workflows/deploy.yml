@@ -146,7 +146,7 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
 
       - name: CDK Deploy — Customer Screen (dev)
-        run: cd infra && npx cdk deploy CustomerScreenStack-dev --context stage=dev --require-approval never
+        run: cd infra && npx cdk deploy CustomerScreenStack-dev --context stage=dev --context bffApiKey=${{ secrets.BFF_API_KEY }} --require-approval never
 
       - name: Deploy SPA to S3 (dev)
         run: |
@@ -237,7 +237,7 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
 
       - name: CDK Deploy — Customer Screen (staging)
-        run: cd infra && npx cdk deploy CustomerScreenStack-staging --context stage=staging --require-approval never
+        run: cd infra && npx cdk deploy CustomerScreenStack-staging --context stage=staging --context bffApiKey=${{ secrets.BFF_API_KEY }} --require-approval never
 
       - name: Deploy SPA to S3 (staging)
         run: |
@@ -327,7 +327,7 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
 
       - name: CDK Deploy — Customer Screen (prod)
-        run: cd infra && npx cdk deploy CustomerScreenStack-prod --context stage=prod --require-approval never
+        run: cd infra && npx cdk deploy CustomerScreenStack-prod --context stage=prod --context bffApiKey=${{ secrets.BFF_API_KEY }} --require-approval never
 
       - name: Deploy SPA to S3 (prod)
         run: |

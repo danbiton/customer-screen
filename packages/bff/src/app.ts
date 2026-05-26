@@ -10,6 +10,7 @@ import { quotesRouter } from "./routes/quotes"
 import { visitsRouter } from './routes/visits';
 import { leadsRouter } from './routes/leads';
 import { logger, pinoLogger } from './config/logger';
+import { apiKeyGuard } from './middleware/apiKeyGuard';
 
 export function createApp(): express.Application {
   const app = express();
@@ -30,6 +31,9 @@ export function createApp(): express.Application {
 
   // ── Routes ─────────────────────────────────────────────────────────────────
   app.use('/api', healthRouter);
+
+  app.use(apiKeyGuard);
+
   app.use('/api/account', accountRouter)
   app.use('/api/activity', activityRouter)
   app.use('/api/quotes', quotesRouter);
