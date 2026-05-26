@@ -14,6 +14,7 @@
 // ── Error envelope ────────────────────────────────────────────────────────────
 
 export * from './enums';
+import { InteractionType } from './enums';
 
 export interface BffError {
   code: string;
@@ -68,7 +69,7 @@ export interface Contact {
 
 // ── Recent Interactions ───────────────────────────────────────────────────────
 
-export type InteractionType = 'phone' | 'email' | 'chat' | 'visit';
+
 
 export interface RecentInteraction {
   type: InteractionType;
@@ -79,7 +80,7 @@ export interface RecentInteraction {
   owner: string;
   info: string;
   /** Commbox Call ID — only present for CTI-triggered calls */
-  callId: string | undefined;
+  callId?: string 
   status: string;
 }
 

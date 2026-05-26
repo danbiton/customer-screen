@@ -24,3 +24,10 @@ export enum DistributionChannel {
 export enum Division {
   DEFAULT = '00',
 }
+
+export enum InteractionType {
+  PHONE = 'phone',
+  EMAIL = 'email',
+  CHAT = 'chat',
+ 
+}
