@@ -1,4 +1,4 @@
-import { getC4cClient } from '../sap/client';
+import { getV2Client } from '../sap/client';
 import { getSecrets } from '../config/secrets';
 import { logger } from '../config/logger';
 import {SapVisitsSchema} from "../validation/visits/visits.schema"
@@ -6,7 +6,7 @@ import { BffError } from '../utils/errors';
 
 export async function fetchFieldRepVisits(accountId: string) {
   const secrets = await getSecrets();
-  const v2 = getC4cClient(
+  const v2 = getV2Client(
     process.env.SAP_V2_BASE_URL ?? '',
     secrets.V2Credentials,
   );

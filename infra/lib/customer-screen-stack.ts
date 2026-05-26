@@ -43,16 +43,16 @@ export class CustomerScreenStack extends cdk.Stack {
     // Four secrets per §8.3 of the technical design.
     // Values are intentionally empty strings at deploy time — rotate manually
     // via the console or AWS CLI after first deploy.
-    const c4cTechUserSecret = new secretsmanager.Secret(this, 'C4CTechUserSecret', {
-      secretName: 'customer-screen/sap-c4c/technical-user',
+    const v2TechUserSecret = new secretsmanager.Secret(this, 'V2TechUserSecret', {
+      secretName: 'customer-screen/sap-v2/technical-user',
       description: 'SAP Sales Cloud V2 technical user credentials {username, password}',
       secretStringValue: cdk.SecretValue.unsafePlainText(
         JSON.stringify({ username: 'PLACEHOLDER', password: 'PLACEHOLDER' }),
       ),
     });
 
-    const c4cApiKeySecret = new secretsmanager.Secret(this, 'C4CApiKeySecret', {
-      secretName: 'customer-screen/sap-c4c/api-key',
+    const v2ApiKeySecret = new secretsmanager.Secret(this, 'V2ApiKeySecret', {
+      secretName: 'customer-screen/sap-v2/api-key',
       description: 'SAP Sales Cloud V2 static APIKey header for phone/task services',
       secretStringValue: cdk.SecretValue.unsafePlainText('PLACEHOLDER'),
     });
@@ -77,8 +77,8 @@ export class CustomerScreenStack extends cdk.Stack {
     // ── SSM Parameter Store placeholder ───────────────────────────────────────
     // Fixed email recipients and SAP base URLs are loaded from SSM at cold start
     // so they can be updated without redeploying. Populate via console / CLI.
-    new ssm.StringParameter(this, 'SapC4cBaseUrl', {
-      parameterName: `/customer-screen/${stage}/sap/c4c-base-url`,
+    new ssm.StringParameter(this, 'SapV2BaseUrl', {
+      parameterName: `/customer-screen/${stage}/sap/v2-base-url`,
       stringValue: 'https://PLACEHOLDER.crm.ondemand.com/sap/c4c/odata/v1',
       description: 'SAP Sales Cloud V2 OData base URL',
     });
@@ -116,8 +116,8 @@ export class CustomerScreenStack extends cdk.Stack {
         effect: iam.Effect.ALLOW,
         actions: ['secretsmanager:GetSecretValue'],
         resources: [
-          c4cTechUserSecret.secretArn,
-          c4cApiKeySecret.secretArn,
+          v2TechUserSecret.secretArn,
+          v2ApiKeySecret.secretArn,
           eccCredentialsSecret.secretArn,
           jwtSigningKeySecret.secretArn,
         ],
@@ -184,6 +184,7 @@ export class CustomerScreenStack extends cdk.Stack {
         STAGE: stage,
         NODE_OPTIONS: '--enable-source-maps',
         LOG_LEVEL: isProd ? 'info' : 'debug',
+        BFF_API_KEY: this.node.tryGetContext('bffApiKey') ?? '',
       },
     });
 
@@ -400,8 +401,8 @@ export class CustomerScreenStack extends cdk.Stack {
       description: 'Smoke-test endpoint — should return {status:"ok"}',
     });
 
-    new cdk.CfnOutput(this, 'C4CTechUserSecretArn', {
-      value: c4cTechUserSecret.secretArn,
+    new cdk.CfnOutput(this, 'V2TechUserSecretArn', {
+      value: v2TechUserSecret.secretArn,
       description: 'Populate with: aws secretsmanager put-secret-value --secret-id ... --secret-string \'{...}\'',
     });
   }

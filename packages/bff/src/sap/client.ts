@@ -110,18 +110,18 @@ export function createSapClient(opts: SapClientOptions): AxiosInstance {
 
 // ── Module-scoped singletons (one per cold start) ─────────────────────────────
 
-let _c4cClient: AxiosInstance | null = null;
+let _v2Client: AxiosInstance | null = null;
 let _eccClient: AxiosInstance | null = null;
 
-export function getC4cClient(
+export function getV2Client(
   baseUrl: string,
   creds: { username: string; password: string },
   apiKey?: string,
 ): AxiosInstance {
-  if (!_c4cClient) {
-    _c4cClient = createSapClient({ baseUrl, username: creds.username, password: creds.password, apiKey });
+  if (!_v2Client) {
+    _v2Client = createSapClient({ baseUrl, username: creds.username, password: creds.password, apiKey });
   }
-  return _c4cClient;
+  return _v2Client;
 }
 
 export function getEccClient(
@@ -136,6 +136,6 @@ export function getEccClient(
 
 /** Reset singletons — only used in tests. */
 export function _resetClients(): void {
-  _c4cClient = null;
+  _v2Client = null;
   _eccClient = null;
 }

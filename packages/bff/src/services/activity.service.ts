@@ -1,4 +1,4 @@
-import { getC4cClient } from '../sap/client';
+import { getV2Client } from '../sap/client';
 import { getSecrets } from '../config/secrets';
 import { logger } from '../config/logger';
 import { sendMail } from './mailer';
@@ -15,7 +15,7 @@ export async function postPhoneCall(body: PhoneCallRequest) {
   const { accountId, contactId, phoneNumber, direction, subject, quotationValue } = body;
 
   const secrets = await getSecrets();
-  const v2 = getC4cClient(
+  const v2 = getV2Client(
     process.env.SAP_V2_BASE_URL ?? '',
     secrets.V2Credentials,
   );
@@ -81,7 +81,7 @@ export async function postQuoteFollowUp(body: Pick<PhoneCallRequest, 'accountId'
   const { accountId, contactId, notes } = body;
 
   const secrets = await getSecrets();
-  const v2 = getC4cClient(
+  const v2 = getV2Client(
     process.env.SAP_V2_BASE_URL ?? '',
     secrets.V2Credentials,
   );
@@ -116,7 +116,7 @@ export async function postReminderTask(body: ReminderTaskRequest) {
   const { accountId, contactId, dueDateTime, notes } = body;
 
   const secrets = await getSecrets();
-  const v2 = getC4cClient(
+  const v2 = getV2Client(
     process.env.SAP_V2_BASE_URL ?? '',
     secrets.V2Credentials,
   );
