@@ -54,3 +54,50 @@ export async function getEmailConfig(): Promise<EmailConfig> {
 export function _resetEmailConfig(): void {
   _emailConfig = null;
 }
+
+export interface SapConfig {
+  v2BaseUrl: string;
+  eccBaseUrl: string;
+}
+
+let _sapConfig: SapConfig | null = null;
+
+export async function getSapConfig(): Promise<SapConfig> {
+  if (_sapConfig) return _sapConfig;
+
+  if (process.env.SAP_V2_BASE_URL) {
+    _sapConfig = {
+      v2BaseUrl: process.env.SAP_V2_BASE_URL,
+      eccBaseUrl: process.env.SAP_ECC_BASE_URL ?? '',
+    };
+    return _sapConfig;
+  }
+
+  const stage = process.env.STAGE ?? 'dev';
+  const result = await client.send(
+    new GetParametersByPathCommand({
+      Path: `/customer-screen/${stage}/sap/`,
+      WithDecryption: false,
+    }),
+  );
+
+  const params = result.Parameters ?? [];
+  const get = (suffix: string) =>
+    params.find((p) => p.Name?.endsWith(suffix))?.Value ?? '';
+
+  const v2BaseUrl = get('v2-base-url');
+  if (!v2BaseUrl) {
+    throw new Error(`SSM parameter /customer-screen/${stage}/sap/v2-base-url is missing or empty`);
+  }
+
+  _sapConfig = {
+    v2BaseUrl,
+    eccBaseUrl: get('ecc-base-url'),
+  };
+  return _sapConfig;
+}
+
+/** Reset cached SAP config — only used in tests. */
+export function _resetSapConfig(): void {
+  _sapConfig = null;
+}
