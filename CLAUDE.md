@@ -101,12 +101,16 @@ npx cdk diff --context stage=dev
 | `PORT` | `3001` | Local BFF port |
 | `STAGE` | `local` | Set to `dev`/`staging`/`prod` in Lambda env |
 | `LOG_LEVEL` | `info` | `debug` in dev Lambda |
-| `SAP_C4C_USERNAME` | — | Local dev shortcut (skips Secrets Manager) |
-| `SAP_C4C_PASSWORD` | — | Local dev shortcut |
-| `SAP_C4C_API_KEY` | — | Local dev shortcut |
+| `BFF_API_KEY` | — | API key guard. In Lambda, injected by CDK from context. In local, omit to bypass guard. |
+| `SAP_V2_USERNAME` | — | Local dev shortcut — skips Secrets Manager when set |
+| `SAP_V2_PASSWORD` | — | Local dev shortcut |
+| `SAP_V2_API_KEY` | — | Local dev shortcut |
 | `SAP_ECC_USERNAME` | — | Local dev shortcut |
 | `SAP_ECC_PASSWORD` | — | Local dev shortcut |
 | `JWT_SIGNING_KEY` | — | Local dev shortcut |
+| `SAP_V2_BASE_URL` | — | Local dev shortcut — skips SSM when set |
+| `MAIL_FROM` | — | Local dev shortcut — skips SSM when set |
+| `FIXED_RECIPIENTS` | — | Local dev shortcut — JSON array string, e.g. `["a@b.com"]` |
 
 ### packages/sap-shortcut
 
@@ -123,33 +127,51 @@ npx cdk diff --context stage=dev
 
 ## Secrets (AWS Secrets Manager)
 
-Populated manually after first CDK deploy. All are KMS-encrypted.
+Created by CDK on first deploy with placeholder values. **Populate manually per environment — values persist across deploys and are never overwritten by CDK.**
 
 | Secret name | Contents | Rotation |
 |-------------|----------|---------|
-| `customer-screen/sap-c4c/technical-user` | `{username, password}` | Manual, every 90 days |
-| `customer-screen/sap-c4c/api-key` | API key string | Manual |
+| `customer-screen/sap-v2/technical-user` | `{username, password}` | Manual, every 90 days |
+| `customer-screen/sap-v2/api-key` | API key string | Manual |
 | `customer-screen/sap-ecc/credentials` | `{username, password}` | Manual |
 | `customer-screen/jwt-signing-key` | Auto-generated HMAC key | CDK auto-generates |
 
-```bash
-# Populate a secret after deploy:
-aws secretsmanager put-secret-value \
-  --secret-id customer-screen/sap-c4c/technical-user \
+```powershell
+# Set after first deploy (use --overwrite if updating an existing value):
+aws secretsmanager put-secret-value --region eu-north-1 `
+  --secret-id "customer-screen/sap-v2/technical-user" `
   --secret-string '{"username":"CustScreen_Scope","password":"YOUR_PASSWORD"}'
+
+aws secretsmanager put-secret-value --region eu-north-1 `
+  --secret-id "customer-screen/sap-v2/api-key" `
+  --secret-string "YOUR_API_KEY"
 ```
 
 ---
 
 ## SSM Parameters
 
-Populated manually. All under `/customer-screen/<stage>/`.
+**Not managed by CDK** — set once per environment via CLI, persist across all deploys.
 
 | Parameter | Purpose |
 |-----------|---------|
-| `/customer-screen/<stage>/sap/c4c-base-url` | SAP Sales Cloud V2 OData base URL |
+| `/customer-screen/<stage>/sap/v2-base-url` | SAP Sales Cloud V2 OData base URL (required — Lambda throws on cold start if missing) |
 | `/customer-screen/<stage>/sap/ecc-base-url` | SAP ECC base URL (TBD — O-2) |
+| `/customer-screen/<stage>/email/from-address` | Verified SES sender address (O-4) |
 | `/customer-screen/<stage>/email/fixed-recipients` | JSON array of fixed SES recipients (O-3) |
+
+```powershell
+# Set for dev (repeat with stage=staging/prod as needed):
+aws ssm put-parameter --region eu-north-1 `
+  --name "/customer-screen/dev/sap/v2-base-url" `
+  --value "https://my1002674.de1.test.crm.cloud.sap/sap/c4c/api/v1" `
+  --type String
+
+aws ssm put-parameter --region eu-north-1 `
+  --name "/customer-screen/dev/email/fixed-recipients" `
+  --value '["someone@example.com"]' `
+  --type String
+```
 
 ---
 
@@ -165,6 +187,7 @@ CDK context keys:
 | Key | Example | Notes |
 |-----|---------|-------|
 | `stage` | `dev` / `staging` / `prod` | Required |
+| `bffApiKey` | `abc123` | API key injected as Lambda env var `BFF_API_KEY`. Sourced from GitHub secret `BFF_API_KEY` in CI. |
 | `allowedOrigins` | `["https://myapp.example.com"]` | CORS |
 | `alarmEmail` | `oncall@example.com` | SNS subscription (prod) |
 
@@ -178,7 +201,7 @@ CDK context keys:
 | Push to `develop` | `deploy.yml`: test → deploy dev → smoke test |
 | Push to `master` | `deploy.yml`: test → deploy staging → smoke test → **manual approval** → deploy prod → smoke test |
 
-GitHub Secrets required: `AWS_DEPLOY_ROLE_ARN` (OIDC, no static keys)
+GitHub Secrets required: `AWS_DEPLOY_ROLE_ARN` (OIDC, no static keys), `BFF_API_KEY` (per environment)
 GitHub Environments required: `dev`, `staging`, `prod` (set required reviewer on `prod`)
 
 ---
