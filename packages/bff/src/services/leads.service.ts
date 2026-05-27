@@ -1,17 +1,11 @@
-import { getV2Client } from '../sap/client';
-import { getSecrets } from '../config/secrets';
-import { getSapConfig } from '../config/ssm';
+import { SapV2Client } from '../sap/client';
 import { logger } from '../config/logger';
 import { getDaysAgo } from '../utils/date';
 import { OpenLeadsSchema } from "../validation/leads/leads.schema";
 import { BffError } from '../utils/errors';
 
 export async function fetchOpenLeads(accountId: string) {
-    const [secrets, sapConfig] = await Promise.all([getSecrets(), getSapConfig()]);
-    const v2 = getV2Client(
-        sapConfig.v2BaseUrl,
-        secrets.V2Credentials,
-    );
+    const v2 = await SapV2Client.getInstance();
 
     const startDate = getDaysAgo(60);
 

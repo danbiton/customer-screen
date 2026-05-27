@@ -1,6 +1,4 @@
-import { getV2Client } from '../sap/client';
-import { getSecrets } from '../config/secrets';
-import { getSapConfig } from '../config/ssm';
+import { SapV2Client } from '../sap/client';
 import { logger } from '../config/logger';
 import { BffError } from '../utils/errors';
 import { RecentInteraction } from '@customer-screen/shared-types';
@@ -85,12 +83,7 @@ async function fetchChats(v2: any, accountId: string): Promise<RecentInteraction
 export async function fetchRecentInteractions(
     accountId: string,
 ): Promise<RecentInteraction[]> {
-    const [secrets, sapConfig] = await Promise.all([getSecrets(), getSapConfig()]);
-
-    const v2 = getV2Client(
-        sapConfig.v2BaseUrl,
-        secrets.V2Credentials,
-    );
+    const v2 = await SapV2Client.getInstance();
 
     logger.debug('fetchRecentInteractions query', {
         accountId,

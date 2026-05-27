@@ -9,6 +9,8 @@
 import axios, { AxiosInstance, AxiosError } from 'axios';
 import https from 'https';
 import { logger } from '../config/logger';
+import { getSecrets } from '../config/secrets';
+import { getSapConfig } from '../config/ssm';
 
 
 
@@ -108,34 +110,53 @@ export function createSapClient(opts: SapClientOptions): AxiosInstance {
   return instance;
 }
 
-// ── Module-scoped singletons (one per cold start) ─────────────────────────────
+// ── Singleton clients (one per cold start) ────────────────────────────────────
 
-let _v2Client: AxiosInstance | null = null;
-let _eccClient: AxiosInstance | null = null;
+export class SapV2Client {
+  private static _instance: AxiosInstance | null = null;
 
-export function getV2Client(
-  baseUrl: string,
-  creds: { username: string; password: string },
-  apiKey?: string,
-): AxiosInstance {
-  if (!_v2Client) {
-    _v2Client = createSapClient({ baseUrl, username: creds.username, password: creds.password, apiKey });
+  static async getInstance(): Promise<AxiosInstance> {
+    if (!SapV2Client._instance) {
+      const [secrets, sapConfig] = await Promise.all([getSecrets(), getSapConfig()]);
+      SapV2Client._instance = createSapClient({
+        baseUrl: sapConfig.v2BaseUrl,
+        username: secrets.V2Credentials.username,
+        password: secrets.V2Credentials.password,
+        apiKey: secrets.V2ApiKey,
+      });
+    }
+    return SapV2Client._instance;
   }
-  return _v2Client;
+
+  /** Reset — only used in tests. */
+  static _reset(): void {
+    SapV2Client._instance = null;
+  }
 }
 
-export function getEccClient(
-  baseUrl: string,
-  creds: { username: string; password: string },
-): AxiosInstance {
-  if (!_eccClient) {
-    _eccClient = createSapClient({ baseUrl, username: creds.username, password: creds.password });
+export class SapEccClient {
+  private static _instance: AxiosInstance | null = null;
+
+  static async getInstance(): Promise<AxiosInstance> {
+    if (!SapEccClient._instance) {
+      const [secrets, sapConfig] = await Promise.all([getSecrets(), getSapConfig()]);
+      SapEccClient._instance = createSapClient({
+        baseUrl: sapConfig.eccBaseUrl,
+        username: secrets.eccCredentials.username,
+        password: secrets.eccCredentials.password,
+      });
+    }
+    return SapEccClient._instance;
   }
-  return _eccClient;
+
+  /** Reset — only used in tests. */
+  static _reset(): void {
+    SapEccClient._instance = null;
+  }
 }
 
-/** Reset singletons — only used in tests. */
+/** Reset all clients — only used in tests. */
 export function _resetClients(): void {
-  _v2Client = null;
-  _eccClient = null;
+  SapV2Client._reset();
+  SapEccClient._reset();
 }

@@ -1,16 +1,10 @@
-import { getV2Client } from '../sap/client';
-import { getSecrets } from '../config/secrets';
-import { getSapConfig } from '../config/ssm';
+import { SapV2Client } from '../sap/client';
 import { logger } from '../config/logger';
 import { QuoteFollowUpsResponseSchema } from '../validation/quotes/quotes.schema';
 import { BffError } from '../utils/errors';
 import { getDaysAgo } from '../utils/date';
 export async function fetchQuoteFollowUpActivities(accountId: string) {
-  const [secrets, sapConfig] = await Promise.all([getSecrets(), getSapConfig()]);
-  const v2 = getV2Client(
-    sapConfig.v2BaseUrl,
-    secrets.V2Credentials,
-  );
+  const v2 = await SapV2Client.getInstance();
 
   const startDate = getDaysAgo(60);
 

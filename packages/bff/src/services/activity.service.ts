@@ -1,6 +1,4 @@
-import { getV2Client } from '../sap/client';
-import { getSecrets } from '../config/secrets';
-import { getSapConfig } from '../config/ssm';
+import { SapV2Client } from '../sap/client';
 import { logger } from '../config/logger';
 import { sendMail } from './mailer';
 import { PhoneCallRequest, ReminderTaskRequest } from "@customer-screen/shared-types";
@@ -15,11 +13,7 @@ import { BffError } from '../utils/errors';
 export async function postPhoneCall(body: PhoneCallRequest) {
   const { accountId, contactId, phoneNumber, direction, subject, quotationValue } = body;
 
-  const [secrets, sapConfig] = await Promise.all([getSecrets(), getSapConfig()]);
-  const v2 = getV2Client(
-    sapConfig.v2BaseUrl,
-    secrets.V2Credentials,
-  );
+  const v2 = await SapV2Client.getInstance();
 
   const payload = {
     startDateTime: new Date().toISOString(),
@@ -81,11 +75,7 @@ export async function postPhoneCall(body: PhoneCallRequest) {
 export async function postQuoteFollowUp(body: Pick<PhoneCallRequest, 'accountId' | 'contactId' | 'notes'>) {
   const { accountId, contactId, notes } = body;
 
-  const [secrets, sapConfig] = await Promise.all([getSecrets(), getSapConfig()]);
-  const v2 = getV2Client(
-    sapConfig.v2BaseUrl,
-    secrets.V2Credentials,
-  );
+  const v2 = await SapV2Client.getInstance();
 
   const payload = {
     account: { id: accountId },
@@ -116,11 +106,7 @@ export async function postQuoteFollowUp(body: Pick<PhoneCallRequest, 'accountId'
 export async function postReminderTask(body: ReminderTaskRequest) {
   const { accountId, contactId, dueDateTime, notes } = body;
 
-  const [secrets, sapConfig] = await Promise.all([getSecrets(), getSapConfig()]);
-  const v2 = getV2Client(
-    sapConfig.v2BaseUrl,
-    secrets.V2Credentials,
-  );
+  const v2 = await SapV2Client.getInstance();
 
   const payload = {
     account: { id: accountId },
