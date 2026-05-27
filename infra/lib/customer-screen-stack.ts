@@ -7,7 +7,6 @@ import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
 import * as secretsmanager from 'aws-cdk-lib/aws-secretsmanager';
-import * as ssm from 'aws-cdk-lib/aws-ssm';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
@@ -72,33 +71,6 @@ export class CustomerScreenStack extends cdk.Stack {
         excludePunctuation: true,
         passwordLength: 64,
       },
-    });
-
-    // ── SSM Parameter Store placeholder ───────────────────────────────────────
-    // Fixed email recipients and SAP base URLs are loaded from SSM at cold start
-    // so they can be updated without redeploying. Populate via console / CLI.
-    new ssm.StringParameter(this, 'SapV2BaseUrl', {
-      parameterName: `/customer-screen/${stage}/sap/v2-base-url`,
-      stringValue: 'https://PLACEHOLDER.crm.ondemand.com/sap/c4c/odata/v1',
-      description: 'SAP Sales Cloud V2 OData base URL',
-    });
-
-    new ssm.StringParameter(this, 'SapEccBaseUrl', {
-      parameterName: `/customer-screen/${stage}/sap/ecc-base-url`,
-      stringValue: 'https://PLACEHOLDER', // TBD — open question O-2
-      description: 'SAP ECC API base URL (TBD — see O-2)',
-    });
-
-    new ssm.StringParameter(this, 'EmailFromAddress', {
-      parameterName: `/customer-screen/${stage}/email/from-address`,
-      stringValue: 'PLACEHOLDER', // Populate with verified SES sender address (O-4)
-      description: 'Verified SES sender address (From:) for outbound notifications',
-    });
-
-    new ssm.StringParameter(this, 'FixedEmailRecipients', {
-      parameterName: `/customer-screen/${stage}/email/fixed-recipients`,
-      stringValue: '[]', // Populate with JSON array of email addresses (O-3)
-      description: 'JSON array of fixed SES distribution recipients (O-3)',
     });
 
     // ── Lambda execution role (least privilege) ────────────────────────────────
