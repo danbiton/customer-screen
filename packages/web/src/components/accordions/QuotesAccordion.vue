@@ -1,7 +1,6 @@
 <template>
-  <v-card rounded="lg" elevation="1" style="direction: rtl; border-right: 4px solid #F59E0B; overflow: hidden;">
+  <v-card class="quotes-card">
 
-    <!-- Header -->
     <div class="d-flex align-center pa-3 cursor-pointer" @click="emit('update:modelValue', !modelValue)">
       <div class="d-flex align-center ga-2 flex-grow-1">
         <v-icon color="warning" size="20">mdi-file-document-outline</v-icon>
@@ -16,30 +15,30 @@
         <v-divider />
         <v-table density="compact">
           <thead>
-            <tr style="background: #FAFAFA;">
+            <tr class="bg-table-header">
               <th class="text-right text-caption font-weight-bold">{{ t('quotesTable.quoteNumber') }}</th>
               <th class="text-right text-caption font-weight-bold">{{ t('quotesTable.trackingDate') }}</th>
               <th class="text-right text-caption font-weight-bold">{{ t('quotesTable.quoteValue') }}</th>
               <th class="text-right text-caption font-weight-bold">{{ t('quotesTable.responsible') }}</th>
-              <th class="text-right text-caption font-weight-bold" style="min-width: 160px;">{{ t('quotesTable.reason') }}</th>
-              <th class="text-right text-caption font-weight-bold" style="min-width: 150px;">{{ t('quotesTable.response') }}</th>
+              <th class="text-right text-caption font-weight-bold col-reason">{{ t('quotesTable.reason') }}</th>
+              <th class="text-right text-caption font-weight-bold col-response">{{ t('quotesTable.response') }}</th>
               <th class="text-right text-caption font-weight-bold">{{ t('quotesTable.followUp') }}</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="quote in quotes" :key="quote.id">
-              <td class="text-primary font-weight-bold" style="font-size: 12px;">{{ quote.number }}</td>
+              <td class="text-primary font-weight-bold text-12">{{ quote.number }}</td>
               <td>
                 <input
                   type="date"
                   :value="quote.date"
-                  style="border: 1px solid #E0E0E0; border-radius: 4px; padding: 3px 6px; font-size: 12px; direction: ltr;"
+                  class="date-input"
                 />
               </td>
-              <td class="text-error font-weight-bold text-no-wrap" style="font-size: 12px;">
+              <td class="text-error font-weight-bold text-no-wrap text-12">
                 ₪{{ quote.value.toLocaleString('he-IL') }}
               </td>
-              <td style="font-size: 12px;">{{ quote.responsible }}</td>
+              <td class="text-12">{{ quote.responsible }}</td>
               <td>
                 <v-select
                   v-model="quote.reason"
@@ -48,7 +47,7 @@
                   variant="outlined"
                   hide-details
                   :placeholder="t('quotesTable.reason')"
-                  style="font-size: 12px;"
+                  class="text-12"
                 />
               </td>
               <td>
@@ -58,7 +57,7 @@
                   density="compact"
                   variant="outlined"
                   hide-details
-                  style="font-size: 12px;"
+                  class="text-12"
                 />
               </td>
               <td>
@@ -106,3 +105,31 @@ const quotes = reactive([
   { id: 3, number: 'QT-78420#', date: '2026-04-08', value: 215000, responsible: 'מרינה זיקביץ', reason: null, response: null },
 ])
 </script>
+
+<style scoped>
+.quotes-card {
+  direction: rtl;
+  border-right: 4px solid rgb(var(--v-theme-warning));
+  overflow: hidden;
+}
+
+.date-input {
+  border: 1px solid rgb(var(--v-theme-input-border));
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 12px;
+  direction: ltr;
+}
+
+.col-reason {
+  min-width: 160px;
+}
+
+.col-response {
+  min-width: 150px;
+}
+
+.text-12 {
+  font-size: 12px;
+}
+</style>

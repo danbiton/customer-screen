@@ -1,7 +1,6 @@
 <template>
-  <v-card rounded="lg" elevation="1" style="direction: rtl;">
+  <v-card class="visits-card">
 
-    <!-- Header — always open, no chevron -->
     <div class="d-flex align-center pa-3 ga-2">
       <v-icon color="primary" size="20">mdi-map-marker-outline</v-icon>
       <span class="text-subtitle-2 font-weight-bold">{{ t('accordions.fieldVisits') }}</span>
@@ -11,22 +10,22 @@
 
     <v-table density="compact">
       <thead>
-        <tr style="background: #FAFAFA;">
-          <th class="text-right text-caption font-weight-bold" style="min-width: 180px;">{{ t('visitsTable.visit') }}</th>
+        <tr class="bg-table-header">
+          <th class="text-right text-caption font-weight-bold col-visit">{{ t('visitsTable.visit') }}</th>
           <th class="text-right text-caption font-weight-bold">{{ t('visitsTable.salesNotes') }}</th>
           <th class="text-right text-caption font-weight-bold">{{ t('visitsTable.status') }}</th>
           <th class="text-right text-caption font-weight-bold">{{ t('visitsTable.date') }}</th>
-          <th class="text-right text-caption font-weight-bold" style="min-width: 150px;">{{ t('visitsTable.salesPerson') }}</th>
+          <th class="text-right text-caption font-weight-bold col-salesperson">{{ t('visitsTable.salesPerson') }}</th>
           <th class="text-right text-caption font-weight-bold">{{ t('visitsTable.fieldRep') }}</th>
         </tr>
       </thead>
       <tbody>
         <tr v-for="visit in visits" :key="visit.id">
           <td>
-            <span class="text-primary text-caption font-weight-medium" style="cursor: pointer;">{{ visit.title }}</span>
+            <span class="text-primary text-caption font-weight-medium cursor-pointer">{{ visit.title }}</span>
           </td>
-          <td style="max-width: 300px;">
-            <p class="text-caption text-medium-emphasis ma-0" style="line-height: 1.4;">{{ visit.notes }}</p>
+          <td class="col-notes">
+            <p class="text-caption text-medium-emphasis ma-0 notes-text">{{ visit.notes }}</p>
           </td>
           <td>
             <v-chip
@@ -41,7 +40,7 @@
             <input
               type="date"
               :value="visit.date"
-              style="border: 1px solid #E0E0E0; border-radius: 4px; padding: 3px 6px; font-size: 12px; direction: ltr;"
+              class="date-input"
             />
           </td>
           <td>
@@ -52,11 +51,11 @@
               variant="outlined"
               hide-details
               :menu-props="{ location: 'bottom' }"
-              style="font-size: 12px;"
+              class="text-12"
               @mousedown.capture="ensureSpaceBelow"
             />
           </td>
-          <td style="font-size: 12px; white-space: nowrap;">{{ visit.fieldRep }}</td>
+          <td class="text-12 text-no-wrap">{{ visit.fieldRep }}</td>
         </tr>
       </tbody>
     </v-table>
@@ -83,6 +82,7 @@ function ensureSpaceBelow(event: MouseEvent) {
 }
 
 const visits = reactive([
+
   {
     id: 1,
     title: 'סיכום ביקור אצל לקוח – אלתא מערכות, חיפה',
@@ -112,3 +112,37 @@ const visits = reactive([
   },
 ])
 </script>
+
+<style scoped>
+.visits-card {
+  direction: rtl;
+}
+
+.col-visit {
+  min-width: 180px;
+}
+
+.col-salesperson {
+  min-width: 150px;
+}
+
+.col-notes {
+  max-width: 300px;
+}
+
+.notes-text {
+  line-height: 1.4;
+}
+
+.date-input {
+  border: 1px solid rgb(var(--v-theme-input-border));
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 12px;
+  direction: ltr;
+}
+
+.text-12 {
+  font-size: 12px;
+}
+</style>

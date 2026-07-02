@@ -1,17 +1,14 @@
 <template>
-  <div class="d-flex" style="height: 100vh; overflow: hidden; direction: ltr;">
+  <div class="d-flex screen-root">
 
-    <!-- ── Main content — scrolls ──────────────────────────────────────── -->
-    <div class="flex-grow-1 overflow-y-auto bg-background" style="direction: rtl;">
+    <div class="flex-grow-1 overflow-y-auto bg-background screen-content">
 
-      <!-- Alert bar — own white card -->
       <div class="pa-3 pb-0">
         <alert-bar />
       </div>
 
-      <!-- Tabs + action buttons — own white card -->
       <div class="pa-3">
-        <v-card rounded="lg" elevation="1">
+        <v-card>
           <v-tabs v-model="activeTab" color="accent" bg-color="white">
             <v-tab value="screen">
               <v-icon start>mdi-chart-bar</v-icon>
@@ -39,14 +36,11 @@
 
       <v-tabs-window v-model="activeTab">
 
-       
         <v-tabs-window-item value="screen">
           <div class="px-3 pb-3 d-flex flex-column ga-3">
 
-            <!-- Orange quotes banner: text first (→ RIGHT in RTL), chevron last (→ LEFT) -->
             <v-card
               color="warning"
-              rounded="lg"
               class="pa-4 cursor-pointer"
               @click="openAndScrollToQuotes"
             >
@@ -59,22 +53,17 @@
               </div>
             </v-card>
 
-            <!-- KPI tiles -->
             <kpi-tiles @leads-click="openAndScrollToLeads" />
 
-            <!-- Two-column area — no align-start so both columns stretch to same height -->
             <div class="d-flex ga-3">
-              <!-- charts RIGHT (first in RTL) — overflow:hidden clips to InteractionsPanel's natural height -->
-              <div class="flex-grow-1" style="overflow: hidden;">
+              <div class="flex-grow-1 charts-wrapper">
                 <charts-panel />
               </div>
-              <!-- interactions LEFT (last in RTL) — defines the row height -->
-              <div style="width: 320px; flex-shrink: 0;">
+              <div class="interactions-wrapper">
                 <interactions-panel />
               </div>
             </div>
 
-            <!-- Accordions -->
             <quotes-accordion ref="quotesAccordionRef" v-model="quotesOpen" />
             <leads-accordion ref="leadsAccordionRef" v-model="leadsOpen" />
             <visits-accordion />
@@ -82,16 +71,12 @@
           </div>
         </v-tabs-window-item>
 
-       
         <v-tabs-window-item value="contacts">
           <contacts-panel />
         </v-tabs-window-item>
 
       </v-tabs-window>
     </div>
-
-    <!-- Sidebar hidden — restore wrapper when RightSidebar is re-enabled -->
-    <!-- <div style="width: 290px; flex-shrink: 0; height: 100vh; overflow-y: auto;"><right-sidebar /></div> -->
 
   </div>
 </template>
@@ -137,3 +122,24 @@ onMounted(() => {
   if (id) store.loadAll(id)
 })
 </script>
+
+<style scoped>
+.screen-root {
+  height: 100vh;
+  overflow: hidden;
+  direction: ltr;
+}
+
+.screen-content {
+  direction: rtl;
+}
+
+.charts-wrapper {
+  overflow: hidden;
+}
+
+.interactions-wrapper {
+  width: 320px;
+  flex-shrink: 0;
+}
+</style>

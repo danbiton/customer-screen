@@ -27,12 +27,31 @@ export default createVuetify({
           info: '#3B82F6',         // blue — agreements chip
           surface: '#FFFFFF',
           background: '#F5F7FA',
+
+          'kpi-sales-bg': '#FFF0F0',
+          'kpi-potential-bg': '#F3EEFF',
+
+          'leads-row-bg': '#F0FFFE',
+          'leads-row-border': '#CFFAFE',
+          'leads-amount': '#0891B2',
+
+          'opportunity-warn-bg': '#FFF8F0',
+          'opportunity-warn-border': '#FED7AA',
+          'opportunity-success-bg': '#F0FFF4',
+          'opportunity-success-border': '#BBF7D0',
+
+          'table-header': '#FAFAFA',
+          'input-border': '#E0E0E0',
+          'muted-text': '#6B7280',
+          'donut-ring-bg': '#F3F4F6',
+          'interaction-date': '#8899BB',
         },
       },
     },
   },
   defaults: {
     VCard: { rounded: 'lg', elevation: 1 },
+    VSheet: { rounded: 'lg' },
     VBtn: { rounded: 'lg' },
     VChip: { rounded: 'lg' },
     VExpansionPanels: { elevation: 1 },

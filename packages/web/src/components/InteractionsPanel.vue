@@ -1,13 +1,11 @@
 <template>
-  <div class="d-flex flex-column ga-3" style="direction: rtl;">
+  <div class="d-flex flex-column ga-3 interactions-panel">
 
-    <!-- Standalone button — no white card wrapper -->
-    <v-btn color="primary" prepend-icon="mdi-phone-plus" rounded="lg" block size="large">
+    <v-btn color="primary" prepend-icon="mdi-phone-plus" block size="large">
       {{ t('actions.addCallLog') }}
     </v-btn>
 
-    <!-- Card 2: Recent calls summary -->
-    <v-card rounded="lg" elevation="1" class="pa-3">
+    <v-card class="pa-3">
       <div class="text-caption font-weight-bold text-medium-emphasis mb-2">
         {{ t('interactions.recentCallsSummary') }}
       </div>
@@ -16,16 +14,15 @@
         <v-card
           v-for="call in mockCalls"
           :key="call.id"
-          rounded="lg"
           variant="outlined"
           class="pa-3"
         >
           <div class="d-flex align-center justify-space-between mb-1">
-            <span class="text-caption" style="color: #8899BB;">{{ call.date }}</span>
+            <span class="text-caption text-interaction-date">{{ call.date }}</span>
             <span class="text-caption font-weight-bold">{{ call.rep }}</span>
           </div>
           <div class="d-flex align-start ga-1">
-            <v-chip size="x-small" color="info" variant="tonal" class="mt-1" style="flex-shrink: 0;">
+            <v-chip size="x-small" color="info" variant="tonal" class="mt-1 flex-shrink-0">
               {{ t('common.ai') }}
             </v-chip>
             <p class="text-body-2 text-medium-emphasis ma-0 me-1">{{ call.summary }}</p>
@@ -38,8 +35,7 @@
       </v-btn>
     </v-card>
 
-    <!-- Card 3: Recent visits summary -->
-    <v-card rounded="lg" elevation="1" class="pa-3">
+    <v-card class="pa-3">
       <div class="text-caption font-weight-bold text-medium-emphasis mb-2">
         {{ t('interactions.recentVisitsSummary') }}
       </div>
@@ -48,16 +44,15 @@
         <v-card
           v-for="visit in mockVisits"
           :key="visit.id"
-          rounded="lg"
           variant="outlined"
           class="pa-3"
         >
           <div class="d-flex align-center justify-space-between mb-1">
-            <span class="text-caption" style="color: #8899BB;">{{ visit.date }}</span>
+            <span class="text-caption text-interaction-date">{{ visit.date }}</span>
             <span class="text-caption font-weight-bold">{{ visit.rep }}</span>
           </div>
           <div class="d-flex align-start ga-1">
-            <v-chip size="x-small" color="info" variant="tonal" class="mt-1" style="flex-shrink: 0;">
+            <v-chip size="x-small" color="info" variant="tonal" class="mt-1 flex-shrink-0">
               {{ t('common.ai') }}
             </v-chip>
             <p class="text-body-2 text-medium-emphasis ma-0 me-1">{{ visit.summary }}</p>
@@ -94,6 +89,7 @@ const mockCalls = [
 ]
 
 const mockVisits = [
+
   {
     id: 1,
     date: '20/06/2026',
@@ -102,3 +98,10 @@ const mockVisits = [
   },
 ]
 </script>
+
+<style scoped>
+.interactions-panel {
+  direction: rtl;
+}
+</style>
+

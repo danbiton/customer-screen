@@ -1,53 +1,46 @@
 <template>
-  <v-card rounded="lg" elevation="1" class="pa-3" style="direction: rtl;">
+  <v-card class="pa-3 charts-card">
 
-    <!-- Title -->
     <div class="d-flex align-center ga-2 mb-2">
       <v-icon color="primary" size="20">mdi-chart-bar</v-icon>
       <span class="text-subtitle-2 font-weight-bold">{{ t('charts.salesAndProducts') }}</span>
     </div>
 
-    <!-- Two columns: charts RIGHT fixed-width, opportunities LEFT flex-grow -->
     <div class="d-flex ga-4">
 
-      <!-- RIGHT: bar chart + donut — equal half -->
-      <div class="d-flex flex-column ga-2" style="flex: 1; min-width: 0;">
+      <div class="d-flex flex-column ga-2 charts-col">
 
-        <!-- Bar chart -->
         <div>
           <div class="text-caption font-weight-bold mb-3">{{ t('charts.salesVsQuotes') }}</div>
-          <!-- direction:ltr → 2025 on left, 2026 on right; px heights avoid % resolution bug in flex -->
-          <div class="d-flex ga-4" style="direction: ltr; align-items: flex-end;">
+          <div class="d-flex ga-4 bar-chart-row">
             <div
               v-for="group in barData"
               :key="group.label"
               class="d-flex flex-column align-center flex-grow-1"
             >
-              <!-- bar pair — explicit px heights, justify-end grows bars from bottom -->
-              <div class="d-flex ga-1 justify-center" style="height:120px; align-items:flex-end;">
-                
-                <div style="flex:1; max-width:36px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;">
-                  <span style="font-size:9px; color:#F59E0B; font-weight:700; margin-bottom:3px; white-space:nowrap;">₪{{ group.quotesLabel }}</span>
-                  <div :style="{ height: group.quotesHeight+'px', background:'#F59E0B', width:'100%', borderRadius:'4px 4px 0 0' }" />
+              <div class="d-flex ga-1 justify-center bar-group">
+
+                <div class="bar-col">
+                  <span class="bar-label text-warning">₪{{ group.quotesLabel }}</span>
+                  <div class="bar-fill bar-fill-warning" :style="{ height: group.quotesHeight+'px' }" />
                 </div>
-               
-                <div style="flex:1; max-width:36px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;">
-                  <span style="font-size:9px; color:#22C55E; font-weight:700; margin-bottom:3px; white-space:nowrap;">₪{{ group.salesLabel }}</span>
-                  <div :style="{ height: group.salesHeight+'px', background:'#22C55E', width:'100%', borderRadius:'4px 4px 0 0' }" />
+
+                <div class="bar-col">
+                  <span class="bar-label text-success">₪{{ group.salesLabel }}</span>
+                  <div class="bar-fill bar-fill-success" :style="{ height: group.salesHeight+'px' }" />
                 </div>
               </div>
               <div class="text-caption text-medium-emphasis font-weight-bold mt-1">{{ group.label }}</div>
             </div>
           </div>
-          <!-- Legend: dots first, change text below -->
           <div class="d-flex flex-column ga-1 mt-2">
             <div class="d-flex ga-3">
               <div class="d-flex align-center ga-1">
-                <div style="width:10px;height:10px;background:#F59E0B;border-radius:2px;" />
+                <div class="legend-dot legend-dot-warning" />
                 <span class="text-caption">{{ t('charts.quotes') }}</span>
               </div>
               <div class="d-flex align-center ga-1">
-                <div style="width:10px;height:10px;background:#22C55E;border-radius:2px;" />
+                <div class="legend-dot legend-dot-success" />
                 <span class="text-caption">{{ t('charts.sales') }}</span>
               </div>
             </div>
@@ -55,13 +48,11 @@
           </div>
         </div>
 
-        <!-- Donut chart -->
         <div>
           <div class="text-caption font-weight-bold mb-2">{{ t('charts.productDistribution') }}</div>
           <div class="d-flex align-center ga-3">
-            <!-- Donut SVG (first in RTL = right) -->
-            <div style="position:relative; width:150px; height:150px; flex-shrink:0;">
-              <svg width="150" height="150" viewBox="0 0 42 42" style="transform:rotate(-90deg);">
+            <div class="donut-wrapper">
+              <svg width="150" height="150" viewBox="0 0 42 42" class="donut-svg">
                 <circle cx="21" cy="21" r="15.91" fill="none" stroke="#F3F4F6" stroke-width="7" />
                 <circle
                   v-for="(seg,i) in donutSegments"
@@ -73,18 +64,17 @@
                   :stroke-dashoffset="seg.offset"
                 />
               </svg>
-              <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
-                <span style="font-size:9px;color:#6B7280;">{{ t('charts.total') }}</span>
+              <div class="donut-center">
+                <span class="text-9 text-muted-text">{{ t('charts.total') }}</span>
                 <span class="text-body-2 font-weight-bold">{{ donutCategories.length }}</span>
-                <span style="font-size:9px;color:#6B7280;">{{ t('charts.categories') }}</span>
+                <span class="text-9 text-muted-text">{{ t('charts.categories') }}</span>
               </div>
             </div>
-            <!-- Legend (last in RTL = left) -->
             <div class="d-flex flex-column ga-1 flex-grow-1">
               <div v-for="cat in donutCategories" :key="cat.label" class="d-flex align-center ga-1">
-                <div :style="{ width:'8px', height:'8px', background:cat.color, borderRadius:'2px', flexShrink:0 }" />
-                <span style="font-size:10px; flex-grow:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ cat.label }}</span>
-                <span style="font-size:10px; font-weight:700;">{{ cat.pct }}%</span>
+                <div class="legend-dot" :style="{ background: cat.color }" />
+                <span class="legend-label">{{ cat.label }}</span>
+                <span class="legend-pct">{{ cat.pct }}%</span>
               </div>
             </div>
           </div>
@@ -93,32 +83,29 @@
 
       <v-divider vertical />
 
-      <!-- LEFT: opportunities — equal half -->
-      <div style="flex: 1; min-width: 0;">
+      <div class="charts-col">
 
-       
         <div class="mb-3">
           <div class="d-flex align-center ga-1 mb-2">
             <v-icon size="14" color="warning">mdi-lightbulb-outline</v-icon>
             <span class="text-caption font-weight-bold">{{ t('opportunities.unrealized') }}</span>
           </div>
-          <div class="text-caption text-medium-emphasis mb-2" style="font-size:10px;">{{ t('opportunities.unrealizedSubtitle') }}</div>
+          <div class="text-caption text-medium-emphasis mb-2 text-10">{{ t('opportunities.unrealizedSubtitle') }}</div>
 
           <div class="d-flex flex-column ga-1">
             <div
               v-for="item in unrealizedItems"
               :key="item.id"
-              class="pa-2 rounded"
-              style="border: 1px solid #FED7AA; background:#FFF8F0;"
+              class="pa-2 rounded bg-opportunity-warn-bg opportunity-warn-item"
             >
               <div class="d-flex align-center justify-space-between ga-1 mb-1">
-                <v-btn size="x-small" variant="tonal" color="warning" style="font-size:10px; height:22px;">
+                <v-btn size="x-small" variant="tonal" color="warning" class="btn-offer">
                   {{ t('actions.offerToCustomer') }}
                 </v-btn>
                 <span class="text-caption font-weight-bold text-error">₪{{ item.value.toLocaleString('he-IL') }}</span>
               </div>
-              <div class="text-caption font-weight-bold" style="text-align:right; line-height:1.3;">{{ item.name }}</div>
-              <div class="text-caption text-medium-emphasis" style="text-align:right; font-size:10px;">{{ item.reason }}</div>
+              <div class="text-caption font-weight-bold item-name">{{ item.name }}</div>
+              <div class="text-caption text-medium-emphasis item-detail">{{ item.reason }}</div>
             </div>
           </div>
 
@@ -129,28 +116,26 @@
 
         <v-divider class="mb-3" />
 
-        
         <div>
           <div class="d-flex align-center ga-1 mb-2">
             <v-icon size="14" color="success">mdi-lightbulb-outline</v-icon>
             <span class="text-caption font-weight-bold">{{ t('opportunities.whatElseToOffer') }}</span>
           </div>
-          <div class="text-caption text-medium-emphasis mb-2" style="font-size:10px;">{{ t('opportunities.whatElseSubtitle') }}</div>
+          <div class="text-caption text-medium-emphasis mb-2 text-10">{{ t('opportunities.whatElseSubtitle') }}</div>
 
           <div class="d-flex flex-column ga-1">
             <div
               v-for="item in whatElseItems"
               :key="item.id"
-              class="pa-2 rounded"
-              style="border: 1px solid #BBF7D0; background:#F0FFF4;"
+              class="pa-2 rounded bg-opportunity-success-bg opportunity-success-item"
             >
               <div class="d-flex align-center justify-space-between ga-1 mb-1">
-                <v-btn size="x-small" variant="tonal" color="success" style="font-size:10px; height:22px;">
+                <v-btn size="x-small" variant="tonal" color="success" class="btn-offer">
                   {{ t('actions.offerToCustomer') }}
                 </v-btn>
-                <span class="text-caption font-weight-bold" style="text-align:right;">{{ item.name }}</span>
+                <span class="text-caption font-weight-bold text-right">{{ item.name }}</span>
               </div>
-              <div class="text-caption text-medium-emphasis" style="text-align:right; font-size:10px;">{{ item.note }}</div>
+              <div class="text-caption text-medium-emphasis item-detail">{{ item.note }}</div>
             </div>
           </div>
 
@@ -204,3 +189,133 @@ const whatElseItems = [
   { id: 2, name: 'פלסטיק הנדסי PEEK',           note: 'כל יצרני הרחפנים בתעשייה קונים PEEK לרכיבים קלים' },
 ]
 </script>
+
+<style scoped>
+.charts-card {
+  direction: rtl;
+}
+
+.charts-col {
+  flex: 1;
+  min-width: 0;
+}
+
+.bar-chart-row {
+  direction: ltr;
+  align-items: flex-end;
+}
+
+.bar-group {
+  height: 120px;
+  align-items: flex-end;
+}
+
+.bar-col {
+  flex: 1;
+  max-width: 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+}
+
+.bar-label {
+  font-size: 9px;
+  font-weight: 700;
+  margin-bottom: 3px;
+  white-space: nowrap;
+}
+
+.bar-fill {
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+}
+
+.bar-fill-warning {
+  background: rgb(var(--v-theme-warning));
+}
+
+.bar-fill-success {
+  background: rgb(var(--v-theme-success));
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.legend-dot-warning {
+  background: rgb(var(--v-theme-warning));
+}
+
+.legend-dot-success {
+  background: rgb(var(--v-theme-success));
+}
+
+.donut-wrapper {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  flex-shrink: 0;
+}
+
+.donut-svg {
+  transform: rotate(-90deg);
+}
+
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.text-9 {
+  font-size: 9px;
+}
+
+.legend-label {
+  font-size: 10px;
+  flex-grow: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.legend-pct {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.text-10 {
+  font-size: 10px;
+}
+
+.opportunity-warn-item {
+  border: 1px solid rgb(var(--v-theme-opportunity-warn-border));
+}
+
+.opportunity-success-item {
+  border: 1px solid rgb(var(--v-theme-opportunity-success-border));
+}
+
+.btn-offer {
+  font-size: 10px;
+  height: 22px;
+}
+
+.item-name {
+  text-align: right;
+  line-height: 1.3;
+}
+
+.item-detail {
+  text-align: right;
+  font-size: 10px;
+}
+</style>

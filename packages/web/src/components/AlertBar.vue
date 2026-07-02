@@ -1,7 +1,6 @@
 <template>
   <v-sheet color="white" class="pa-3 d-flex flex-column ga-2" elevation="1">
 
-    <!-- Row 1: label + alert chips -->
     <div class="d-flex align-center flex-wrap ga-2">
 
      
@@ -45,7 +44,6 @@
 
     </div>
 
-    <!-- Row 2: agreements + open orders chip -->
     <div class="d-flex">
       <v-chip
         variant="tonal"

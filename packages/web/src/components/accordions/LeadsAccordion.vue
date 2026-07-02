@@ -1,7 +1,6 @@
 <template>
-  <v-card rounded="lg" elevation="1" style="direction: rtl; border-right: 4px solid #06B6D4; overflow: hidden;">
+  <v-card class="leads-card">
 
-    <!-- Header -->
     <div class="d-flex align-center pa-3 cursor-pointer" @click="emit('update:modelValue', !modelValue)">
       <div class="d-flex align-center ga-2 flex-grow-1">
         <v-icon color="info" size="20">mdi-target</v-icon>
@@ -18,16 +17,12 @@
           <div
             v-for="lead in leads"
             :key="lead.id"
-            class="d-flex align-center justify-space-between pa-2 rounded"
-            style="background: #F0FFFE; border: 1px solid #CFFAFE;"
+            class="d-flex align-center justify-space-between pa-2 rounded bg-leads-row-bg lead-row"
           >
-            <!-- name + date on RIGHT (first in RTL DOM) -->
             <div class="text-right">
               <div class="text-caption font-weight-bold">{{ lead.name }}</div>
-              <!-- <div class="text-caption text-medium-emphasis">{{ lead.date }} • {{ lead.stage }}</div> -->
             </div>
-            <!-- value on LEFT (last in RTL DOM) -->
-            <span class="font-weight-bold text-no-wrap" style="color: #0891B2; font-size: 13px;">
+            <span class="font-weight-bold text-no-wrap text-leads-amount lead-amount">
               ₪{{ lead.expectedRevenueAmount?.content?.toLocaleString('he-IL') }}
             </span> 
           </div>
@@ -48,5 +43,21 @@ const { t } = useI18n()
 defineProps<{ modelValue: boolean }>()
 const emit = defineEmits<{ 'update:modelValue': [val: boolean] }>()
 
-const { leads, leadsLoading, leadsError } = storeToRefs(useAccountStore())
+const { leads } = storeToRefs(useAccountStore())
 </script>
+
+<style scoped>
+.leads-card {
+  direction: rtl;
+  border-right: 4px solid rgb(var(--v-theme-accent));
+  overflow: hidden;
+}
+
+.lead-row {
+  border: 1px solid rgb(var(--v-theme-leads-row-border));
+}
+
+.lead-amount {
+  font-size: 13px;
+}
+</style>
