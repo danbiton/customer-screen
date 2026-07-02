@@ -1,20 +1,21 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import axios from 'axios'
+import type { OpenLead, Visit, QuoteFollowUpRow} from "@customer-screen/shared-types"
 
 export const useAccountStore = defineStore('account', () => {
   // ── State ──────────────────────────────────────────────────────────────────
   const accountId = ref<string | null>(null)
 
-  const leads = ref<any[]>([])
+  const leads = ref<OpenLead[]>([])
   const leadsLoading = ref(false)
   const leadsError = ref<string | null>(null)
 
-  const visits = ref<any[]>([])
+  const visits = ref<Visit[]>([])
   const visitsLoading = ref(false)
   const visitsError = ref<string | null>(null)
 
-  const quotes = ref<any[]>([])
+  const quotes = ref<QuoteFollowUpRow[]>([])
 
   // ── Actions ────────────────────────────────────────────────────────────────
   async function fetchLeads(id: string) {
@@ -22,8 +23,6 @@ export const useAccountStore = defineStore('account', () => {
     leadsError.value = null
     try {
       const { data } = await axios.get(`/api/leads/${id}`)
-      console.log("leads: ", data)
-      console.log("leadsv: ", data.value)
       leads.value = data
     } catch (e: any) {
       leadsError.value = e.message
