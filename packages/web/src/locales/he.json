@@ -1,0 +1,118 @@
+{
+  "tabs": {
+    "customerScreen": "מסך לקוח",
+    "contacts": "אנשי קשר"
+  },
+  "actions": {
+    "phone": "טלפון",
+    "mail": "מייל",
+    "whatsapp": "ווואטסאפ",
+    "quote": "הצעת מחיר",
+    "whatToDo": "מה ברצונך לעשות?",
+    "addCallLog": "הוסף תיעוד שיחה",
+    "viewAll": "לצפייה בכל",
+    "showMore": "הצג עוד",
+    "offerToCustomer": "הוצא ללקוח",
+    "cancel": "ביטול",
+    "save": "שמור"
+  },
+  "sidebar": {
+    "account": "חשבון",
+    "overview": "סקירה",
+    "general": "כללי",
+    "contactDetails": "פרטי התקשרות",
+    "contacts": "Contacts",
+    "highlights": "הדגשות",
+    "primaryContact": "איש קשר ראשי",
+    "engineeringManager": "סמנכ\"ל הנדסה",
+    "financeManager": "מנהל כספים"
+  },
+  "alerts": {
+    "title": "התראות:",
+    "noSellWithoutApproval": "לא למכור ללא אישור",
+    "obligoExceeded": "חריגת אובליגו / באישור הנהלה בלבד",
+    "deliveryToday": "הובלה יוצאת היום – פתח מערכת הובלות",
+    "agreements": "הסכמים",
+    "openOrders": "הזמנות פתוחות",
+    "quotesBanner": "יש {count} הצעות מחיר למעקב – לחץ לטיפול !"
+  },
+  "kpi": {
+    "potential": "פוטנציאל",
+    "perYear": "בשנה",
+    "canBuyMore": "יכול לקנות עוד",
+    "buys": "קונה",
+    "calculatedBy12Months": "מחושב על פי 12 חודשים אחרונים",
+    "openLeads": "לידים פתוחים",
+    "clickForDetails": "לחץ לפירוט",
+    "lastPurchase": "קניה אחרונה",
+    "days": "ימים",
+    "salesVsQuotes": "אחוז מימוש מכירות מול הצעות",
+    "vsPreviousYear": "אל מול שנה קודמת",
+    "potential_label": "פוטנציאל • מעל {amount} בשנה"
+  },
+  "interactions": {
+    "recentCallsSummary": "סיכום שיחות אחרונות",
+    "recentVisitsSummary": "סיכום ביקורים אחרונים",
+    "aiSummary": "סיכום",
+    "viewAllCalls": "לצפייה בכל השיחות האחרונות",
+    "viewAllVisits": "לצפייה בכל הביקורים האחרונות"
+  },
+  "charts": {
+    "salesAndProducts": "נתוני מכירות והתפלגות מוצרים",
+    "salesVsQuotes": "השוואת מכירות מול הצעות",
+    "productDistribution": "התפלגות מוצרים שנקנים בסקופ",
+    "sales": "מכירות",
+    "quotes": "הסכמים/הזמנות פתוחות",
+    "categories": "קטגוריות",
+    "salesChange": "שינוי במכירות",
+    "total": "סה\"כ"
+  },
+  "opportunities": {
+    "unrealized": "הזדמנויות לא ממומשות",
+    "unrealizedSubtitle": "(ביקש הצעה, לא קנה)",
+    "whatElseToOffer": "מה עוד אפשר להציע ללקוח",
+    "whatElseSubtitle": "(התעשייה קונה, הלקוח לא)"
+  },
+  "accordions": {
+    "quotesTracking": "מעקב הצעות מחיר",
+    "openLeads": "לידים פתוחים של הלקוח",
+    "fieldVisits": "פעילויות מאיש שטח",
+    "openOnClick": "נפתח בלחיצה"
+  },
+  "quotesTable": {
+    "quoteNumber": "הצעת מחיר",
+    "trackingDate": "תאריך מעקב",
+    "quoteValue": "ערך הצעה",
+    "responsible": "אחראי",
+    "reason": "סיבה",
+    "response": "תגובה",
+    "followUp": "תזכורת המשך"
+  },
+  "visitsTable": {
+    "visit": "ביקור לקוח",
+    "salesNotes": "הערות לאיש מכירות",
+    "status": "סטטוס",
+    "date": "תאריך",
+    "salesPerson": "איש מכירות",
+    "fieldRep": "איש שטח"
+  },
+  "contactsTable": {
+    "name": "שם",
+    "role": "תפקיד",
+    "phone": "טלפון/נייד",
+    "actions": "פעולות",
+    "addContact": "הוסף איש קשר",
+    "search": "חיפוש איש קשר..."
+  },
+  "status": {
+    "open": "פתוח",
+    "closed": "טיפול",
+    "inProgress": "בטיפול"
+  },
+  "common": {
+    "loading": "טוען...",
+    "error": "שגיאה בטעינת הנתונים",
+    "noData": "אין נתונים להצגה",
+    "ai": "AI"
+  }
+}

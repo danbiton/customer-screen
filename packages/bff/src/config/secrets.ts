@@ -8,7 +8,6 @@
  * In local dev, set the env vars below in packages/bff/.env.local (gitignored).
  */
 import { SecretsManagerClient, GetSecretValueCommand } from '@aws-sdk/client-secrets-manager';
-
 export interface SapCredentials {
   username: string;
   password: string;
@@ -45,6 +44,7 @@ async function fetchSecret(secretId: string): Promise<string> {
 export async function getSecrets(): Promise<AppSecrets> {
  
   if (_secrets) return _secrets;
+ 
 
   // Local dev shortcut — avoids needing real Secrets Manager access
   if (process.env.SAP_V2_USERNAME) {

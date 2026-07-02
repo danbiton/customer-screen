@@ -10,15 +10,17 @@ export async function fetchOpenLeads(accountId: string) {
     const startDate = getDaysAgo(60);
 
     const filter = `account/id eq '${accountId}' and status eq '1' and adminData/createdOn ge ${startDate}`;
-    const select = `adminData/updatedOn,owner,name,origin,lifeCycleStatus`;
+    // const select = `adminData/updatedOn,owner,name,origin,lifeCycleStatus`;
 
     logger.debug('fetchOpenLeads query', { accountId, startDate });
 
     try {
         const response = await v2.get(
-            `lead-service/leads?$filter=${filter}&$select=${select}&$orderby=adminData/updatedOn desc`,
+            `lead-service/leads?$filter=${filter}&$orderby=adminData/updatedOn desc`,
         );
+        logger.debug("leads: ", response.data.value);
         return OpenLeadsSchema.parse(response.data.value);
+        // return response.data.value;
     } catch (error: any) {
         logger.error('Failed to fetch open leads', {
             accountId,

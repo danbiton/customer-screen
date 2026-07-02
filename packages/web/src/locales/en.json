@@ -1,0 +1,117 @@
+{
+  "tabs": {
+    "customerScreen": "Customer Screen",
+    "contacts": "Contacts"
+  },
+  "actions": {
+    "phone": "Phone",
+    "mail": "Mail",
+    "whatsapp": "WhatsApp",
+    "quote": "Quote",
+    "whatToDo": "What would you like to do?",
+    "addCallLog": "Add Call Log",
+    "viewAll": "View all",
+    "showMore": "Show more",
+    "offerToCustomer": "Offer to customer",
+    "cancel": "Cancel",
+    "save": "Save"
+  },
+  "sidebar": {
+    "account": "Account",
+    "overview": "Overview",
+    "general": "General",
+    "contactDetails": "Contact Details",
+    "contacts": "Contacts",
+    "highlights": "Highlights",
+    "primaryContact": "Primary Contact",
+    "engineeringManager": "Engineering Manager",
+    "financeManager": "Finance Manager"
+  },
+  "alerts": {
+    "title": "Alerts:",
+    "noSellWithoutApproval": "Do not sell without approval",
+    "obligoExceeded": "Obligo exceeded / Management approval required",
+    "deliveryToday": "Delivery going out today – open delivery system",
+    "agreements": "Agreements",
+    "openOrders": "Open Orders",
+    "quotesBanner": "You have {count} quotes pending follow-up – click to handle!"
+  },
+  "kpi": {
+    "potential": "Potential",
+    "perYear": "per year",
+    "canBuyMore": "Can buy more",
+    "buys": "Buys",
+    "calculatedBy12Months": "Calculated based on last 12 months",
+    "openLeads": "Open Leads",
+    "clickForDetails": "Click for details",
+    "lastPurchase": "Last Purchase",
+    "days": "days",
+    "salesVsQuotes": "Sales vs Quotes ratio",
+    "vsPreviousYear": "vs previous year",
+    "potential_label": "Potential • Over {amount}/year"
+  },
+  "interactions": {
+    "recentCallsSummary": "Recent Calls Summary",
+    "recentVisitsSummary": "Recent Visits Summary",
+    "aiSummary": "Summary",
+    "viewAllCalls": "View all recent calls",
+    "viewAllVisits": "View all recent visits"
+  },
+  "charts": {
+    "salesAndProducts": "Sales Data & Product Distribution",
+    "salesVsQuotes": "Sales vs Quotes Comparison",
+    "productDistribution": "Product Distribution at Scope",
+    "sales": "Sales",
+    "quotes": "Agreements / Open Orders",
+    "categories": "Categories",
+    "salesChange": "Sales Change"
+  },
+  "opportunities": {
+    "unrealized": "Unrealized Opportunities",
+    "unrealizedSubtitle": "(requested quote, didn't buy)",
+    "whatElseToOffer": "What else can we offer the customer",
+    "whatElseSubtitle": "(industry buys it, customer doesn't)"
+  },
+  "accordions": {
+    "quotesTracking": "Quote Tracking",
+    "openLeads": "Customer Open Leads",
+    "fieldVisits": "Field Rep Activities",
+    "openOnClick": "click to expand"
+  },
+  "quotesTable": {
+    "quoteNumber": "Quote",
+    "trackingDate": "Tracking Date",
+    "quoteValue": "Quote Value",
+    "responsible": "Responsible",
+    "reason": "Reason",
+    "response": "Response",
+    "followUp": "Follow-up Reminder"
+  },
+  "visitsTable": {
+    "visit": "Customer Visit",
+    "salesNotes": "Sales Notes",
+    "status": "Status",
+    "date": "Date",
+    "salesPerson": "Sales Person",
+    "fieldRep": "Field Rep"
+  },
+  "contactsTable": {
+    "name": "Name",
+    "role": "Role",
+    "phone": "Phone / Mobile",
+    "actions": "Actions",
+    "addContact": "Add Contact",
+    "search": "Search contact..."
+  },
+  "status": {
+    "open": "Open",
+    "closed": "Handled",
+    "inProgress": "In Progress"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Error loading data",
+    "noData": "No data to display",
+    "ai": "AI"
+  }
+}
