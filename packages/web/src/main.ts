@@ -1,19 +1,11 @@
-import { createApp } from 'vue';
-import { createVuetify } from 'vuetify';
-import * as components from 'vuetify/components';
-import * as directives from 'vuetify/directives';
-import 'vuetify/styles';
-import '@mdi/font/css/materialdesignicons.css';
-import App from './App.vue';
+import { createApp } from 'vue'
+import { createPinia } from 'pinia'
+import App from './App.vue'
+import vuetify from '@/plugins/vuetify'
+import i18n from '@/plugins/i18n'
 
-const vuetify = createVuetify({
-  components,
-  directives,
-  icons: { defaultSet: 'mdi' },
-  locale: {
-    locale: 'he',
-    rtl: { he: true },
-  },
-});
-
-createApp(App).use(vuetify).mount('#app');
+createApp(App)
+  .use(vuetify)
+  .use(i18n)
+  .use(createPinia())
+  .mount('#app')

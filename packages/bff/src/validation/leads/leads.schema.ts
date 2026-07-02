@@ -7,6 +7,11 @@ export const OpenLeadSchema = z.object({
     origin: z.string().optional(),
 
     lifeCycleStatus: z.string().optional(),
+    expectedRevenueAmount: z.object({
+        content: z.number(),
+        currencyCode: z.string(),
+    }).optional(),
+
 
     owner: z.object({
         id: z.string(),
@@ -20,7 +25,7 @@ export const OpenLeadSchema = z.object({
     adminData: z.object({
         updatedOn: z.string().datetime(),
     }),
-    
+
 });
 export const OpenLeadsSchema = z.array(OpenLeadSchema);
 

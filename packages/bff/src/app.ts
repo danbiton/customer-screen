@@ -35,6 +35,7 @@ export function createApp(): express.Application {
 
   app.use(apiKeyGuard);
 
+  
   app.use('/api/account', accountRouter)
   app.use('/api/activity', activityRouter)
   app.use('/api/quotes', quotesRouter);

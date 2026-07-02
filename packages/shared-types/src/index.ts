@@ -147,6 +147,11 @@ export interface OpenLead {
 
   origin?: string;
   lifeCycleStatus?: string;
+
+  expectedRevenueAmount?: {
+    content: number;
+    currencyCode: string;
+  };
 }
 
 // ── Financial Snapshot (ECC) ──────────────────────────────────────────────────
