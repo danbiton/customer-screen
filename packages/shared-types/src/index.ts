@@ -55,6 +55,15 @@ export interface Account {
 
 // ── Contacts ─────────────────────────────────────────────────────────────────
 
+export interface AddContactRequest {
+  accountId: string;
+  formattedName: string;
+  functionalTitleDescription?: string;
+  phone?: string;
+  mobileFormattedNumber?: string;
+  email?: string;
+}
+
 export interface Contact {
   id: string;
   displayId?: string;

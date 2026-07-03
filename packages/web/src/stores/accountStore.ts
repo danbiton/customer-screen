@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import axios from 'axios'
-import type { OpenLead, Visit, QuoteFollowUpRow, Contact } from '@customer-screen/shared-types'
+import type { OpenLead, Visit, QuoteFollowUpRow, Contact, AddContactRequest } from '@customer-screen/shared-types'
 
 export const useAccountStore = defineStore('account', () => {
   // ── State ──────────────────────────────────────────────────────────────────
@@ -61,6 +61,10 @@ export const useAccountStore = defineStore('account', () => {
     }
   }
 
+  async function createContactRequest(payload: AddContactRequest) {
+    await axios.post('/api/contacts/request', payload)
+  }
+
   async function loadAll(id: string) {
     accountId.value = id
     await Promise.all([fetchLeads(id), fetchVisits(id)])
@@ -72,6 +76,6 @@ export const useAccountStore = defineStore('account', () => {
     visits, visitsLoading, visitsError,
     quotes,
     contacts, contactsLoading, contactsError,
-    loadAll, fetchContacts,
+    loadAll, fetchContacts, createContactRequest,
   }
 })
