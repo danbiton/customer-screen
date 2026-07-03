@@ -57,14 +57,13 @@ export interface Account {
 
 export interface Contact {
   id: string;
-  displayId: string;
+  displayId?: string;
   formattedName: string;
-  role: string | undefined;
-  phone: string | undefined;
-  mobile: string | undefined;
-  email: string | undefined;
-  /** Whether the contact has opted into digital invoicing (from ECC) */
-  digitalInvoice: boolean;
+  mobileFormattedNumber?: string;
+  isContactPersonFor?: {
+    accountId: string;
+    functionalTitleDescription?: string;
+  }[];
 }
 
 // ── Recent Interactions ───────────────────────────────────────────────────────
@@ -131,11 +130,10 @@ export interface Visit {
 export interface OpenLead {
   id: string;
   name: string;
-
-  adminData: {
-    updatedOn: string; // ISO 8601
+    expectedRevenueAmount?: {
+    content: number;
+    currencyCode: string;
   };
-
   owner: {
     id: string;
     displayId: string;
@@ -144,14 +142,11 @@ export interface OpenLead {
     formattedName: string;
     email: string;
   };
-
-  origin?: string;
-  lifeCycleStatus?: string;
-
-  expectedRevenueAmount?: {
-    content: number;
-    currencyCode: string;
+   adminData: {
+    updatedOn: string; // ISO 8601
   };
+
+
 }
 
 // ── Financial Snapshot (ECC) ──────────────────────────────────────────────────

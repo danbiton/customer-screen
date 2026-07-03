@@ -72,7 +72,9 @@
         </v-tabs-window-item>
 
         <v-tabs-window-item value="contacts">
-          <contacts-panel />
+          <div class="px-3 pb-3">
+            <contacts-panel />
+          </div>
         </v-tabs-window-item>
 
       </v-tabs-window>
@@ -82,7 +84,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, nextTick } from 'vue'
+import { ref, watch, onMounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAccountStore } from '@/stores/accountStore'
 
@@ -120,6 +122,11 @@ async function openAndScrollToLeads() {
 onMounted(() => {
   const id = new URLSearchParams(window.location.search).get('id')
   if (id) store.loadAll(id)
+})
+
+watch(activeTab, (tab) => {
+  const id = new URLSearchParams(window.location.search).get('id')
+  if (tab === 'contacts' && id) store.fetchContacts(id)
 })
 </script>
 

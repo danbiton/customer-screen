@@ -3,8 +3,8 @@ import { logger } from '../config/logger';
 import { getDaysAgo } from '../utils/date';
 import { OpenLeadsSchema } from "../validation/leads/leads.schema";
 import { BffError } from '../utils/errors';
-
-export async function fetchOpenLeads(accountId: string) {
+import type {OpenLead} from '@customer-screen/shared-types'
+export async function fetchOpenLeads(accountId: string): Promise<OpenLead[]> {
     const v2 = await SapV2Client.getInstance();
 
     const startDate = getDaysAgo(60);
@@ -20,7 +20,7 @@ export async function fetchOpenLeads(accountId: string) {
         );
         logger.debug("leads: ", response.data.value);
         return OpenLeadsSchema.parse(response.data.value);
-        // return response.data.value;
+        
     } catch (error: any) {
         logger.error('Failed to fetch open leads', {
             accountId,

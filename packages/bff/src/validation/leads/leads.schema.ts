@@ -4,14 +4,10 @@ export const OpenLeadSchema = z.object({
     id: z.string(),
     name: z.string(),
 
-    origin: z.string().optional(),
-
-    lifeCycleStatus: z.string().optional(),
     expectedRevenueAmount: z.object({
         content: z.number(),
         currencyCode: z.string(),
     }).optional(),
-
 
     owner: z.object({
         id: z.string(),
