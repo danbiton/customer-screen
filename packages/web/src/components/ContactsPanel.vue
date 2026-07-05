@@ -6,7 +6,7 @@
         <span class="text-subtitle-1 font-weight-bold">{{ t('tabs.contacts') }}</span>
         <v-icon color="primary" size="22">mdi-account-group-outline</v-icon>
       </div>
-      <v-btn color="secondary" prepend-icon="mdi-plus" size="small">
+      <v-btn color="secondary" prepend-icon="mdi-plus" size="small" @click="addContactOpen = true">
         {{ t('contactsTable.addContact') }}
       </v-btn>
     </div>
@@ -62,6 +62,8 @@
     </div>
 
   </v-card>
+
+  <add-contact-dialog v-model="addContactOpen" />
 </template>
 
 <script setup lang="ts">
@@ -69,11 +71,13 @@ import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { storeToRefs } from 'pinia'
 import { useAccountStore } from '@/stores/accountStore'
+import AddContactDialog from '@/components/AddContactDialog.vue'
 
 const { t } = useI18n()
 const { contacts, contactsLoading } = storeToRefs(useAccountStore())
 
 const search = ref('')
+const addContactOpen = ref(false)
 
 const filteredContacts = computed(() =>
   contacts.value.filter(c =>

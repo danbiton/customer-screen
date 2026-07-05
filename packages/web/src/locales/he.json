@@ -96,6 +96,18 @@
     "salesPerson": "איש מכירות",
     "fieldRep": "איש שטח"
   },
+  "addContact": {
+    "title": "הוסף איש קשר",
+    "infoNote": "הוסף איש קשר דורש אישור – הבקשה תישלח לאישור במייל.",
+    "fullName": "שם מלא",
+    "role": "תפקיד",
+    "phone": "טלפון",
+    "mobile": "נייד",
+    "email": "דוא\"ל",
+    "submit": "שלח לאישור",
+    "cancel": "ביטול",
+    "required": "שדה חובה"
+  },
   "contactsTable": {
     "name": "שם",
     "role": "תפקיד",

@@ -1,6 +1,7 @@
 export enum TaskCategory {
   QUOTE_FOLLOW_UP = 'Z1124',
   SALES_REP_ACTIVITY = 'Z1116',
+  CONTACT_REQUEST = 'Z1118',
 }
 
 export enum TaskPriority {

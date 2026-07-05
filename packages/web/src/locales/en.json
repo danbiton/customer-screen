@@ -95,6 +95,18 @@
     "salesPerson": "Sales Person",
     "fieldRep": "Field Rep"
   },
+  "addContact": {
+    "title": "Add Contact",
+    "infoNote": "Adding a contact requires approval — the request will be sent for approval by email.",
+    "fullName": "Full Name",
+    "role": "Role",
+    "phone": "Phone",
+    "mobile": "Mobile",
+    "email": "Email",
+    "submit": "Send for Approval",
+    "cancel": "Cancel",
+    "required": "Required field"
+  },
   "contactsTable": {
     "name": "Name",
     "role": "Role",
