@@ -6,8 +6,9 @@ export const CreatePhoneCallSchema = z.object({
   phoneNumber: z.string().optional(),
   direction: z.enum(['in', 'out']),
   subject: z.string().max(255),
+  primaryNote: z.string().max(1000).optional(),
+  upsaleNote: z.string().max(1000).optional(),
   notes: z.string().max(1000).optional(),
   quotationNumber: z.string().optional(),
-  quotationValue: z.number().optional(),
   recipients: z.array(z.string().email()).optional(),
 });
