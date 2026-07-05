@@ -101,7 +101,8 @@
     "phone": "Phone / Mobile",
     "actions": "Actions",
     "addContact": "Add Contact",
-    "search": "Search contact..."
+    "search": "Search contact...",
+    "primary": "Primary"
   },
   "status": {
     "open": "Open",

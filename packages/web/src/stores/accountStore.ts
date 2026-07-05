@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import axios from 'axios'
-import type { OpenLead, Visit, QuoteFollowUpRow} from "@customer-screen/shared-types"
+import type { OpenLead, Visit, QuoteFollowUpRow, Contact } from '@customer-screen/shared-types'
 
 export const useAccountStore = defineStore('account', () => {
   // ── State ──────────────────────────────────────────────────────────────────
@@ -16,6 +16,10 @@ export const useAccountStore = defineStore('account', () => {
   const visitsError = ref<string | null>(null)
 
   const quotes = ref<QuoteFollowUpRow[]>([])
+
+  const contacts = ref<Contact[]>([])
+  const contactsLoading = ref(false)
+  const contactsError = ref<string | null>(null)
 
   // ── Actions ────────────────────────────────────────────────────────────────
   async function fetchLeads(id: string) {
@@ -44,6 +48,19 @@ export const useAccountStore = defineStore('account', () => {
     }
   }
 
+  async function fetchContacts(id: string) {
+    contactsLoading.value = true
+    contactsError.value = null
+    try {
+      const { data } = await axios.get(`/api/contacts/${id}`)
+      contacts.value = data
+    } catch (e: any) {
+      contactsError.value = e.message
+    } finally {
+      contactsLoading.value = false
+    }
+  }
+
   async function loadAll(id: string) {
     accountId.value = id
     await Promise.all([fetchLeads(id), fetchVisits(id)])
@@ -54,6 +71,7 @@ export const useAccountStore = defineStore('account', () => {
     leads, leadsLoading, leadsError,
     visits, visitsLoading, visitsError,
     quotes,
-    loadAll,
+    contacts, contactsLoading, contactsError,
+    loadAll, fetchContacts,
   }
 })
