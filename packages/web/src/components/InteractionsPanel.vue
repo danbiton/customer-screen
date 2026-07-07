@@ -1,7 +1,7 @@
 <template>
   <div class="d-flex flex-column ga-3 interactions-panel">
 
-    <v-btn color="primary" prepend-icon="mdi-phone-plus" block size="large">
+    <v-btn color="primary" prepend-icon="mdi-phone-plus" block size="large" @click="phoneCallOpen = true">
       {{ t('actions.addCallLog') }}
     </v-btn>
 
@@ -66,12 +66,18 @@
     </v-card>
 
   </div>
+
+  <phone-call-dialog v-model="phoneCallOpen" />
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import PhoneCallDialog from '@/components/PhoneCallDialog.vue'
 
 const { t } = useI18n()
+
+const phoneCallOpen = ref(false)
 
 const mockCalls = [
   {

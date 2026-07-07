@@ -10,6 +10,7 @@ import { quotesRouter } from "./routes/quotes"
 import { visitsRouter } from './routes/visits';
 import { leadsRouter } from './routes/leads';
 import { contactsRouter } from './routes/contacts';
+import { employeesRouter } from './routes/employees';
 import { logger, pinoLogger } from './config/logger';
 import {interactionsRouter} from './routes/interactions';
 import { apiKeyGuard } from './middleware/apiKeyGuard';
@@ -43,6 +44,7 @@ export function createApp(): express.Application {
   app.use('/api/visits', visitsRouter)
   app.use('/api/leads', leadsRouter);
   app.use('/api/contacts', contactsRouter);
+  app.use('/api/employees', employeesRouter);
   app.use('/api/interactions', interactionsRouter);
 
   // ── 404 ────────────────────────────────────────────────────────────────────

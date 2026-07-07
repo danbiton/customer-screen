@@ -14,15 +14,16 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@customer-screen/shared-types": "*",
     "@aws-sdk/client-secrets-manager": "^3.750.0",
     "@aws-sdk/client-ses": "^3.1049.0",
     "@aws-sdk/client-ssm": "^3.750.0",
+    "@customer-screen/shared-types": "*",
     "@vendia/serverless-express": "^4.12.6",
     "axios": "^1.9.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^4.21.2",
+    "i18next": "^26.3.4",
     "lru-cache": "^11.0.2",
     "pino": "^9.6.0",
     "pino-http": "^10.4.0",

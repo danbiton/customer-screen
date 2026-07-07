@@ -1,0 +1,18 @@
+{
+  "sap": {
+    "contactRequest": {
+      "description": "Contact update request"
+    },
+    "phoneCallNotes": {
+      "primaryNote": "How was it handled",
+      "freeText": "Free text"
+    },
+    "contactNotes": {
+      "fullName": "Full name",
+      "role": "Role",
+      "phone": "Phone",
+      "mobile": "Mobile",
+      "email": "Email"
+    }
+  }
+}

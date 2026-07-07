@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import axios from 'axios'
-import type { OpenLead, Visit, QuoteFollowUpRow, Contact, AddContactRequest } from '@customer-screen/shared-types'
+import type { OpenLead, Visit, QuoteFollowUpRow, Contact, Employee, AddContactRequest, PhoneCallRequest, ReminderTaskRequest } from '@customer-screen/shared-types'
 
 export const useAccountStore = defineStore('account', () => {
   // ── State ──────────────────────────────────────────────────────────────────
@@ -20,6 +20,10 @@ export const useAccountStore = defineStore('account', () => {
   const contacts = ref<Contact[]>([])
   const contactsLoading = ref(false)
   const contactsError = ref<string | null>(null)
+
+  const employees = ref<Employee[]>([])
+  const employeesLoading = ref(false)
+  const employeesError = ref<string | null>(null)
 
   // ── Actions ────────────────────────────────────────────────────────────────
   async function fetchLeads(id: string) {
@@ -61,13 +65,34 @@ export const useAccountStore = defineStore('account', () => {
     }
   }
 
+  async function fetchEmployees() {
+    employeesLoading.value = true
+    employeesError.value = null
+    try {
+      const { data } = await axios.get('/api/employees')
+      employees.value = data
+    } catch (e: any) {
+      employeesError.value = e.message
+    } finally {
+      employeesLoading.value = false
+    }
+  }
+
+  async function submitPhoneCall(payload: PhoneCallRequest) {
+    await axios.post('/api/activity/phone-call', payload)
+  }
+
+  async function submitReminderTask(payload: ReminderTaskRequest) {
+    await axios.post('/api/activity/reminder-task', payload)
+  }
+
   async function createContactRequest(payload: AddContactRequest) {
     await axios.post('/api/contacts/request', payload)
   }
 
   async function loadAll(id: string) {
     accountId.value = id
-    await Promise.all([fetchLeads(id), fetchVisits(id)])
+    await Promise.all([fetchLeads(id), fetchVisits(id), fetchContacts(id), fetchEmployees()])
   }
 
   return {
@@ -76,6 +101,7 @@ export const useAccountStore = defineStore('account', () => {
     visits, visitsLoading, visitsError,
     quotes,
     contacts, contactsLoading, contactsError,
-    loadAll, fetchContacts, createContactRequest,
+    employees, employeesLoading, employeesError,
+    loadAll, fetchContacts, fetchEmployees, createContactRequest, submitPhoneCall, submitReminderTask,
   }
 })

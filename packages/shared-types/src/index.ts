@@ -112,10 +112,7 @@ export interface QuoteFollowUpRow {
   };
 }
 
-// export interface QuoteFollowUpsResponse {
-//   rows: QuoteFollowUpRow[];
-//   // totalValue: number;
-// }
+
 
 // ── Visits ────────────────────────────────────────────────────────────────────
 
@@ -184,6 +181,14 @@ export interface Industries {
   subIndustry: string;
 }
 
+// ── Employees ─────────────────────────────────────────────────────────────────
+
+export interface Employee {
+  id: string;
+  displayId?: string;
+  formattedName: string;
+}
+
 // ── Write — Phone Call ────────────────────────────────────────────────────────
 
 export interface PhoneCallRequest {
@@ -194,6 +199,8 @@ export interface PhoneCallRequest {
   direction: string;
   phoneNumber?: string | undefined;
   dueDateTime?: string;
+  primaryNote?: string;
+  upsaleNote?: string;
   notes?: string;
   quotationNumber?: string | undefined;
   /** ILS value — triggers Z1124 auto-create when > 1500 */
@@ -211,28 +218,18 @@ export interface PhoneCallResponse {
   message: string;
 }
 
-// ── Write — Quote Follow-Up Task ─────────────────────────────────────────────
 
-export interface QuoteFollowUpRequest {
-  accountId: string;
-  contactId: string;
-  quotationNumber: string;
-  dueDateTime: string; // ISO 8601
-  notes: string;
-}
 export interface ReminderTaskRequest{
   accountId: string;
   contactId: string;
-  dueDateTime?: string | undefined; 
+  description?: string | undefined;
+  dueDateTime?: string | undefined;
   notes?: string | undefined;
   employeeId?: string | undefined;
   quotationNumber?: string | undefined;
 }
 
-export interface BulkQuoteFollowUpRequest {
-  accountId: string;
-  items: Omit<QuoteFollowUpRequest, 'accountId'>[];
-}
+
 
 export interface TaskResponse {
   taskId: string;
