@@ -4,21 +4,22 @@ import { ContactsSchema } from '../validation/contacts/contacts.schema';
 import { BffError } from '../utils/errors';
 import type { Contact, AddContactRequest } from '@customer-screen/shared-types';
 import { TaskCategory, TaskStatus } from '@customer-screen/shared-types';
-import { CONTACT_REQUEST_OWNER_ID, CONTACT_REQUEST_DESCRIPTION, CONTACT_NOTES_LABELS } from '../sap/constants';
+import { CONTACT_REQUEST_OWNER_ID } from '../sap/constants';
+import { t } from '../i18n';
 
 export async function requestContactCreation(body: AddContactRequest): Promise<void> {
     const v2 = await SapV2Client.getInstance();
 
     const notesLines = [
-        `${CONTACT_NOTES_LABELS.fullName}: ${body.formattedName}`,
-        body.functionalTitleDescription ? `${CONTACT_NOTES_LABELS.role}: ${body.functionalTitleDescription}` : null,
-        body.phone ? `${CONTACT_NOTES_LABELS.phone}: ${body.phone}` : null,
-        body.mobileFormattedNumber ? `${CONTACT_NOTES_LABELS.mobile}: ${body.mobileFormattedNumber}` : null,
-        body.email ? `${CONTACT_NOTES_LABELS.email}: ${body.email}` : null,
+        `${t('sap.contactNotes.fullName')}: ${body.formattedName}`,
+        body.functionalTitleDescription ? `${t('sap.contactNotes.role')}: ${body.functionalTitleDescription}` : null,
+        body.phone ? `${t('sap.contactNotes.phone')}: ${body.phone}` : null,
+        body.mobileFormattedNumber ? `${t('sap.contactNotes.mobile')}: ${body.mobileFormattedNumber}` : null,
+        body.email ? `${t('sap.contactNotes.email')}: ${body.email}` : null,
     ].filter(Boolean).join('\n');
 
     const payload = {
-        description: CONTACT_REQUEST_DESCRIPTION,
+        description: t('sap.contactRequest.description'),
         account: { id: body.accountId },
         owner: { id: CONTACT_REQUEST_OWNER_ID },
         distributionChannel: '',

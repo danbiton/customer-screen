@@ -1,0 +1,18 @@
+{
+  "sap": {
+    "contactRequest": {
+      "description": "בקשה לעדכון איש קשר"
+    },
+    "phoneCallNotes": {
+      "primaryNote": "איך טופל",
+      "freeText": "טקסט חופשי"
+    },
+    "contactNotes": {
+      "fullName": "שם מלא",
+      "role": "תפקיד",
+      "phone": "טלפון",
+      "mobile": "נייד",
+      "email": "דוא\"ל"
+    }
+  }
+}

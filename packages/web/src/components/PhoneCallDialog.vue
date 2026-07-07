@@ -121,17 +121,17 @@
                     <span>{{ t('phoneCallDialog.specialEmphasis') }}</span>
                   </div>
                   <v-autocomplete
-                    v-model="selectedSubjectLabels"
-                    :items="PHONE_CALL_SUBJECTS"
+                    v-model="selectedSubjectKeys"
+                    :items="subjectItems"
                     item-title="label"
-                    item-value="label"
+                    item-value="key"
                     variant="outlined"
                     density="compact"
                     hide-details
                     multiple
                     :placeholder="t('phoneCallDialog.searchEmphasis')"
                     clearable
-                
+                    :menu-props="{ location: 'bottom', maxHeight: 150, contentClass: 'rtl-scroll-menu' }"
                   />
                 </div>
                 <div class="flex-1-1">
@@ -149,6 +149,7 @@
                     hide-details
                     clearable
                     :placeholder="t('phoneCallDialog.searchEmployee')"
+                    :menu-props="{ location: 'bottom', maxHeight: 150, contentClass: 'rtl-scroll-menu' }"
                   />
                 </div>
               </div>
@@ -186,6 +187,7 @@
                     hide-details
                     clearable
                     class="flex-1-1"
+                    :menu-props="{ location: 'bottom', maxHeight: 150, contentClass: 'rtl-scroll-menu' }"
                   />
                   <v-menu v-model="task.menuOpen" :close-on-content-click="false" location="bottom">
                     <template #activator="{ props: menuProps }">
@@ -264,7 +266,11 @@ const model = computed({
 const formRef = ref(null);
 const loading = ref(false);
 const hasTask = ref(false);
-const selectedSubjectLabels = ref([]);
+const selectedSubjectKeys = ref([]);
+
+const subjectItems = computed(() =>
+  PHONE_CALL_SUBJECTS.map((s) => ({ key: s.key, label: t(`phoneCallSubjects.${s.key}`) })),
+);
 
 const form = reactive({
   direction: 'in',
@@ -288,8 +294,8 @@ const contactItems = computed(() =>
 );
 
 const recipients = computed(() =>
-  selectedSubjectLabels.value
-    .map((label) => PHONE_CALL_SUBJECTS.find((s) => s.label === label)?.email)
+  selectedSubjectKeys.value
+    .map((key) => PHONE_CALL_SUBJECTS.find((s) => s.key === key)?.email)
     .filter(Boolean),
 );
 
@@ -331,7 +337,7 @@ function resetForm() {
   form.transferToEmployeeId = '';
   tasks.value = [{ dueDateTime: '', employeeId: '', description: '', menuOpen: false }];
   hasTask.value = false;
-  selectedSubjectLabels.value = [];
+  selectedSubjectKeys.value = [];
 }
 
 function close() {

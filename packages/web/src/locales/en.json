@@ -144,6 +144,27 @@
     "closed": "Handled",
     "inProgress": "In Progress"
   },
+  "phoneCallSubjects": {
+    "qaInventory": "Quality Assurance / Inventory",
+    "powders": "Powders",
+    "noPotential": "No Potential",
+    "screws": "Screws",
+    "collections": "Collections",
+    "deliveries": "Deliveries",
+    "reactivation": "Reactivation",
+    "technical": "Technical",
+    "fireSafety": "Fire Safety",
+    "pumps": "Pumps",
+    "fieldRepRequired": "Field Rep Required",
+    "addressUpdate": "Address Update",
+    "stainlessDrums": "Stainless Steel Drums",
+    "steel": "Steel",
+    "plastics": "Plastics",
+    "aluminumProfiles": "Aluminum Profiles",
+    "steelPipes": "Steel Pipes",
+    "welding": "Welding",
+    "proactiveCall": "Proactive Call"
+  },
   "common": {
     "loading": "Loading...",
     "error": "Error loading data",

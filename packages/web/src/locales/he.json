@@ -145,6 +145,27 @@
     "closed": "טיפול",
     "inProgress": "בטיפול"
   },
+  "phoneCallSubjects": {
+    "qaInventory": "אבטחת איכות/מלאי",
+    "powders": "אבקות",
+    "noPotential": "אין פוטנציאל",
+    "screws": "ברגים",
+    "collections": "גביה",
+    "deliveries": "הובלות",
+    "reactivation": "החזרה לפעילות",
+    "technical": "טכני",
+    "fireSafety": "כיבוי אש",
+    "pumps": "משאבות",
+    "fieldRepRequired": "נדרש איש שטח",
+    "addressUpdate": "עדכון כתובת",
+    "stainlessDrums": "פחי נירוסטה",
+    "steel": "פלדה",
+    "plastics": "פלסטיקה",
+    "aluminumProfiles": "פרופילי אלומיניום",
+    "steelPipes": "צנרת פלדה",
+    "welding": "ריתוך",
+    "proactiveCall": "שיחה יזומה"
+  },
   "common": {
     "loading": "טוען...",
     "error": "שגיאה בטעינת הנתונים",

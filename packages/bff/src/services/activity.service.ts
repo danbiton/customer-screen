@@ -5,8 +5,8 @@ import { PhoneCallRequest, ReminderTaskRequest } from "@customer-screen/shared-t
 import { phoneCallCreatedEmail } from '../templates/email/phone-call-created';
 import { getNextBusinessDay } from '../utils/date';
 import { TaskPriority, TaskCategory, TaskStatus, DistributionChannel, Division } from "@customer-screen/shared-types"
-// import { QUOTE_FOLLOW_UP_THRESHOLD } from '../sap/constants';
-import { PHONE_CALL_NOTES_LABELS } from '../sap/constants';
+
+import { t } from '../i18n';
 import { BffError } from '../utils/errors';
 
 
@@ -17,11 +17,11 @@ export async function postPhoneCall(body: PhoneCallRequest) {
   const v2 = await SapV2Client.getInstance();
 
   const notesLines = [
-    primaryNote && `${PHONE_CALL_NOTES_LABELS.primaryNote}:\n${primaryNote}`,
-    notes && `${PHONE_CALL_NOTES_LABELS.freeText}:\n${notes}`,
+    primaryNote && `${t('sap.phoneCallNotes.primaryNote')}:\n${primaryNote}`,
+    notes && `${t('sap.phoneCallNotes.freeText')}:\n${notes}`,
   ].filter(Boolean).join('\n\n');
 
- logger.debug("notes: ", {notesLines})
+  logger.debug("notes: ", { notesLines })
 
   const payload = {
     startDateTime: new Date().toISOString(),
@@ -33,29 +33,14 @@ export async function postPhoneCall(body: PhoneCallRequest) {
     primaryNote: notesLines ? { content: notesLines } : undefined,
     Z_SalesQuote_Num: quotationNumber ?? '',
   };
-
   logger.debug('postPhoneCall payload', { payload });
 
   let response;
-
   try {
     response = await v2.post('phone-service/phoneCalls', payload);
-
     logger.info('Phone call created successfully', { accountId, contactId });
 
-    // if (quotationValue && quotationValue > QUOTE_FOLLOW_UP_THRESHOLD) {
-    //   try {
-    //     await postQuoteFollowUp(body);
-    //   } catch (error: any) {
-    //     logger.error('Failed to create quote follow-up task', {
-    //       accountId,
-    //       error: error.message,
-    //     });
-
-    //   }
-    // }
-     return response.data
-
+    return response.data
   } catch (error: any) {
     logger.error('Failed to create phone call', {
       accountId,
@@ -83,36 +68,13 @@ export async function postPhoneCall(body: PhoneCallRequest) {
   // return response.data;
 }
 
-// export async function postQuoteFollowUp(body: Pick<PhoneCallRequest, 'accountId' | 'contactId' | 'notes'>) {
-//   const { accountId, contactId, notes } = body;
-//   const v2 = await SapV2Client.getInstance();
-//   const payload = {
-//     account: { id: accountId },
-//     primaryContact: { id: contactId },
-//     distributionChannel: DistributionChannel.DC01,
-//     division: Division.DEFAULT,
-//     startDateTime: new Date().toISOString(),
-//     dueDateTime: getNextBusinessDay(),
-//     priority: TaskPriority.URGENT,
-//     status: TaskStatus.OPEN,
-//     taskCategory: TaskCategory.QUOTE_FOLLOW_UP,
-//     isMandatory: true,
-//     notes: notes ? [{ content: notes }] : [],
-//   };
-//   try {
-//     const response = await v2.post('task-service/tasks', payload);
-//     return response.data;
-//   } catch (error: any) {
-//     logger.error('Failed to create quote follow-up', { accountId, error: error.response?.data ?? error.message });
-//     throw new BffError('SAP_QUOTE_FOLLOW_UP_FAILED', 'Failed to create quote follow-up task', error.response?.status);
-//   }
-// }
+
 
 export async function postReminderTask(body: ReminderTaskRequest) {
   const { accountId, contactId, description, dueDateTime, notes, employeeId } = body;
 
   const v2 = await SapV2Client.getInstance();
-  logger.debug("desc: ", {description})
+  logger.debug("desc: ", { description })
   const payload = {
     description: description ?? '',
     account: { id: accountId },

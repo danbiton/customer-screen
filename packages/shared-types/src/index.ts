@@ -112,10 +112,7 @@ export interface QuoteFollowUpRow {
   };
 }
 
-// export interface QuoteFollowUpsResponse {
-//   rows: QuoteFollowUpRow[];
-//   // totalValue: number;
-// }
+
 
 // ── Visits ────────────────────────────────────────────────────────────────────
 
@@ -202,9 +199,7 @@ export interface PhoneCallRequest {
   direction: string;
   phoneNumber?: string | undefined;
   dueDateTime?: string;
-  /** "איך טופל?" — description of how the call was handled */
   primaryNote?: string;
-  /** "מה הצעתי ללקוח מעבר למבוקש?" — upsale/cross-sale note */
   upsaleNote?: string;
   notes?: string;
   quotationNumber?: string | undefined;
@@ -223,15 +218,7 @@ export interface PhoneCallResponse {
   message: string;
 }
 
-// ── Write — Quote Follow-Up Task ─────────────────────────────────────────────
 
-// export interface QuoteFollowUpRequest {
-//   accountId: string;
-//   contactId: string;
-//   quotationNumber: string;
-//   dueDateTime: string; // ISO 8601
-//   notes: string;
-// }
 export interface ReminderTaskRequest{
   accountId: string;
   contactId: string;
@@ -242,10 +229,7 @@ export interface ReminderTaskRequest{
   quotationNumber?: string | undefined;
 }
 
-// export interface BulkQuoteFollowUpRequest {
-//   accountId: string;
-//   items: Omit<QuoteFollowUpRequest, 'accountId'>[];
-// }
+
 
 export interface TaskResponse {
   taskId: string;
