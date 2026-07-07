@@ -3,7 +3,6 @@ import { postPhoneCall, postReminderTask } from '../services/activity.service';
 import { logger } from '../config/logger';
 import { CreatePhoneCallSchema } from '../validation/activity/phone-call.schema';
 import { CreateReminderTaskSchema } from '../validation/activity/reminder-task.schema';
-// import { CreateQuoteFollowUpSchema } from '../validation/activity/quote-followup.schema';
 import { BffError } from '../utils/errors';
 
 
@@ -20,16 +19,7 @@ export async function createPhoneCall(req: Request, res: Response) {
   }
 }
 
-// export async function createQuoteFollowUp(req: Request, res: Response) {
-//   const body = CreateQuoteFollowUpSchema.parse(req.body);
-//   try {
-//     const result = await postQuoteFollowUp(body);
-//     res.status(201).json(result);
-//   } catch (error: any) {
-//     logger.error('createQuoteFollowUp failed', { accountId: body.accountId, error: error.message });
-//     res.status(error.sapStatus ?? 500).json({ error: new BffError('SAP_ERROR', 'Failed to create quote follow-up task', error.response?.status) });
-//   }
-// }
+
 
 export async function createReminderTask(req: Request, res: Response) {
   const body = CreateReminderTaskSchema.parse(req.body);
